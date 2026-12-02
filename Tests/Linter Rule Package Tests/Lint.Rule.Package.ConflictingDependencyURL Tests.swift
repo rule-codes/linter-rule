@@ -67,10 +67,10 @@ extension `conflicting dependency url Tests`.Unit {
     func `conflict in the root manifest is flagged`() throws {
         let fixture = try Lint.Source.Fixture(files: [
             "Package.swift": `conflicting dependency url Tests`.manifest(
-                #"        .package(url: "https://github.com/rule-codes/interface", branch: "main"),"#
+                #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
             ),
             "Package.resolved": `conflicting dependency url Tests`.resolved([
-                ("swift-interface", "https://github.com/rule-codes/interface")
+                ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
         let findings = `conflicting dependency url Tests`.findings(fixture)
@@ -78,8 +78,8 @@ extension `conflicting dependency url Tests`.Unit {
         if findings.count == 1 {
             #expect(findings[0].identifier == "conflicting dependency url")
             #expect(`conflicting dependency url Tests`.line(findings[0]) == "7")
-            #expect(findings[0].message.contains("`swift-interface` is pinned at `https://github.com/rule-codes/interface`"))
-            #expect(findings[0].message.contains("this manifest spells it `https://github.com/rule-codes/interface`"))
+            #expect(findings[0].message.contains("`swift-interface` is pinned at `https://github.com/coenttb/swift-interface.git`"))
+            #expect(findings[0].message.contains("this manifest spells it `https://github.com/swift-molecules/swift-interface.git`"))
         }
     }
 
@@ -88,17 +88,17 @@ extension `conflicting dependency url Tests`.Unit {
         let fixture = try Lint.Source.Fixture(files: [
             "Package.swift": `conflicting dependency url Tests`.manifest(
                 """
-                        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+                        .package(url: "https://github.com/coenttb/swift-interface.git", branch: "main"),
                         .package(url: "https://github.com/coenttb/swift-interface-composable-architecture", branch: "main"),
                 """
             ),
             "Package.resolved": `conflicting dependency url Tests`.resolved([
-                ("swift-interface", "https://github.com/rule-codes/interface"),
+                ("swift-interface", "https://github.com/coenttb/swift-interface.git"),
                 ("swift-interface-composable-architecture", "https://github.com/coenttb/swift-interface-composable-architecture"),
             ]),
             ".build/checkouts/swift-interface-composable-architecture/Package.swift":
                 `conflicting dependency url Tests`.manifest(
-                    #"        .package(url: "https://github.com/rule-codes/interface", branch: "main"),"#
+                    #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
                 ),
             ".build/checkouts/swift-interface/Package.swift": `conflicting dependency url Tests`.manifest(""),
         ])
@@ -109,7 +109,7 @@ extension `conflicting dependency url Tests`.Unit {
             #expect(
                 findings[0].message.contains(
                     "`.build/checkouts/swift-interface-composable-architecture/Package.swift:7` spells it "
-                        + "`https://github.com/rule-codes/interface`"
+                        + "`https://github.com/swift-molecules/swift-interface.git`"
                 )
             )
         }
@@ -146,14 +146,14 @@ extension `conflicting dependency url Tests`.Exemption {
                 """
             ),
             "Package.resolved": `conflicting dependency url Tests`.resolved([
-                ("swift-interface", "https://github.com/rule-codes/interface"),
+                ("swift-interface", "https://github.com/coenttb/swift-interface.git"),
                 ("swift-interface-composable-architecture", "https://github.com/coenttb/swift-interface-composable-architecture"),
             ]),
             ".build/checkouts/swift-interface-composable-architecture/Package.swift":
                 `conflicting dependency url Tests`.manifest(
                     """
-                            .package(url: "https://github.com/rule-codes/interface", branch: "main"),
-                            .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+                            .package(url: "git@github.com:coenttb/swift-interface.git", branch: "main"),
+                            .package(url: "ssh://git@github.com/coenttb/swift-interface", branch: "main"),
                             .package(url: "http://github.com/COENTTB/swift-interface.git/", branch: "main"),
                     """
                 ),
@@ -184,7 +184,7 @@ extension `conflicting dependency url Tests`.Exemption {
     func `absent Package resolved is clean`() throws {
         let fixture = try Lint.Source.Fixture(files: [
             "Package.swift": `conflicting dependency url Tests`.manifest(
-                #"        .package(url: "https://github.com/rule-codes/interface", branch: "main"),"#
+                #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
             )
         ])
         #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
@@ -193,9 +193,9 @@ extension `conflicting dependency url Tests`.Exemption {
     @Test
     func `non-manifest files never fire`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Sources/A/File.swift": #"let url = "https://github.com/rule-codes/interface""#,
+            "Sources/A/File.swift": #"let url = "https://github.com/swift-molecules/swift-interface.git""#,
             "Sources/A/Package.resolved": `conflicting dependency url Tests`.resolved([
-                ("swift-interface", "https://github.com/rule-codes/interface")
+                ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
         let parsed = fixture.parsed("Sources/A/File.swift")
@@ -213,13 +213,13 @@ extension `conflicting dependency url Tests`.Exemption {
 extension `conflicting dependency url Tests`.`Edge Case` {
     @Test
     func `canonical location drops scheme user git suffix and slash`() {
-        let expected = "https://github.com/rule-codes/interface"
-        #expect(packageConflictingDependencyURLCanonical("https://github.com/rule-codes/interface") == expected)
-        #expect(packageConflictingDependencyURLCanonical("https://github.com/rule-codes/interface") == expected)
-        #expect(packageConflictingDependencyURLCanonical("https://github.com/rule-codes/interface") == expected)
+        let expected = "github.com/coenttb/swift-interface"
+        #expect(packageConflictingDependencyURLCanonical("https://github.com/coenttb/swift-interface.git") == expected)
+        #expect(packageConflictingDependencyURLCanonical("git@github.com:coenttb/swift-interface.git") == expected)
+        #expect(packageConflictingDependencyURLCanonical("ssh://git@github.com/coenttb/swift-interface") == expected)
         #expect(packageConflictingDependencyURLCanonical("HTTPS://GitHub.com/Coenttb/Swift-Interface/") == expected)
         #expect(
-            packageConflictingDependencyURLCanonical("https://github.com/rule-codes/interface")
+            packageConflictingDependencyURLCanonical("https://github.com/swift-molecules/swift-interface.git")
                 != expected
         )
     }
@@ -242,7 +242,7 @@ extension `conflicting dependency url Tests`.`Edge Case` {
             """
         #expect(
             packageConflictingDependencyURLPins(version1)
-                == ["swift-interface": "https://github.com/rule-codes/interface"]
+                == ["swift-interface": "https://github.com/coenttb/Swift-Interface.git"]
         )
     }
 
@@ -251,12 +251,12 @@ extension `conflicting dependency url Tests`.`Edge Case` {
         let fixture = try Lint.Source.Fixture(files: [
             "Package.swift": `conflicting dependency url Tests`.manifest(
                 """
-                        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
-                        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+                        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),
+                        .package(url: "https://github.com/swift-atoms/swift-interface.git", branch: "main"),
                 """
             ),
             "Package.resolved": `conflicting dependency url Tests`.resolved([
-                ("swift-interface", "https://github.com/rule-codes/interface")
+                ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
         let findings = `conflicting dependency url Tests`.findings(fixture)
@@ -291,12 +291,12 @@ extension `conflicting dependency url Tests` {
         try Lint.Source.Fixture(files: [
             "Package.swift": manifest(
                 """
-                        .package(url: "https://github.com/rule-codes/dependencies", branch: "main"),
+                        .package(url: "https://github.com/swift-compositions/swift-dependencies.git", branch: "main"),
                         .package(url: "https://github.com/pointfreeco/tca", branch: "main", traits: [\(traits)]),
                 """
             ),
             "Package.resolved": resolved([
-                ("swift-dependencies", "https://github.com/rule-codes/dependencies"),
+                ("swift-dependencies", "https://github.com/swift-compositions/swift-dependencies.git"),
                 ("tca", "https://github.com/pointfreeco/tca"),
             ]),
             ".build/checkouts/tca/Package.swift": checkout,
