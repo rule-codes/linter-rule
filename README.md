@@ -1,4 +1,4 @@
-# linter-rules
+# linter-rule
 
 Use this package when you want ready-made lint rules for Swift packages, to run with swift-linter or another runner built on swift-lint. Start from `Lint.Rule.Bundle.universal` to enable the whole set, or depend on one `Linter Rule` product and enable its rules by ID. To write rules of your own, use swift-lint. To run rules over a package, use swift-linter.
 

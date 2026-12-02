@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "linter-rules",
+    name: "linter-rule",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
