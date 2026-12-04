@@ -108,11 +108,14 @@ package func packageConflictingDependencyURLPins(
         switch key.value {
         case "identity":
             identity = value.value
+
         case "location":
             if let pinned = identity { pins[pinned] = value.value }
             identity = nil
+
         case "repositoryURL":
             pins[packageConflictingDependencyURLIdentity(value.value)] = value.value
+
         default:
             break
         }

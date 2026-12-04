@@ -65,8 +65,10 @@ extension Lint.Rule.Package.Manifest {
                 switch edge {
                 case .target(let name, let traits) where active(traits):
                     pending.append(name)
+
                 case .product(let package, let traits) where active(traits) && package.lowercased() == identity:
                     return true
+
                 default:
                     continue
                 }

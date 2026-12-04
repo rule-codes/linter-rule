@@ -49,10 +49,12 @@ extension Lint.Rule.Package.Manifest {
                 let implied = Self.strings(Self.argument("enabledTraits", of: call))
                 switch Self.member(of: call) {
                 case "default": manifest.defaults.formUnion(implied)
+
                 case "trait":
                     if let name = Self.string(Self.argument("name", of: call)) {
                         manifest.implications[name, default: []].formUnion(implied)
                     }
+
                 default: continue
                 }
             }
@@ -90,8 +92,10 @@ extension Lint.Rule.Package.Manifest {
             switch member(of: call) {
             case "product":
                 return string(argument("package", of: call)).map { .product(package: $0, traits: traits) }
+
             case "target", "byName":
                 return string(argument("name", of: call)).map { .target($0, traits: traits) }
+
             default:
                 return nil
             }
