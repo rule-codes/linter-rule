@@ -12,7 +12,6 @@ extension `Lint.Rule Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite struct Negative {}
     }
 }
 
@@ -177,7 +176,7 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.`E
     }
 }
 
-extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.Negative {
+extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.`Edge Case` {
     @Test
     func `plain Base optional return (no sending) is NOT flagged`() {
         let source = """

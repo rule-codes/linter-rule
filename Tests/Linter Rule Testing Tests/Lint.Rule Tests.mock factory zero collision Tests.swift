@@ -6,14 +6,18 @@ import Testing
 
 @testable import Linter_Rule_Testing
 
-@Suite
-struct `mock factory zero collision Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+enum `Lint.Rule Tests` {}
+
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `mock factory zero collision Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
 }
 
-extension `mock factory zero collision Tests` {
+extension `Lint.Rule Tests`.`mock factory zero collision Tests` {
 
     static func findings(
         in source: String,
@@ -24,13 +28,13 @@ extension `mock factory zero collision Tests` {
     }
 }
 
-extension `mock factory zero collision Tests`.Unit {
+extension `Lint.Rule Tests`.`mock factory zero collision Tests`.Unit {
     @Test
     func `unsafeBitCast with bare tag is flagged`() {
         let source = """
             let value = unsafeBitCast(tag, to: UnownedJob.self)
             """
-        let findings = `mock factory zero collision Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`mock factory zero collision Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -39,7 +43,7 @@ extension `mock factory zero collision Tests`.Unit {
         let source = """
             let value = unsafeBitCast(tag &+ 1, to: UnownedJob.self)
             """
-        let findings = `mock factory zero collision Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`mock factory zero collision Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -48,7 +52,7 @@ extension `mock factory zero collision Tests`.Unit {
         let source = """
             let value = unsafeBitCast(tag + 1, to: UnownedJob.self)
             """
-        let findings = `mock factory zero collision Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`mock factory zero collision Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -57,7 +61,7 @@ extension `mock factory zero collision Tests`.Unit {
         let source = """
             let value = makeValue(tag, to: UnownedJob.self)
             """
-        let findings = `mock factory zero collision Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`mock factory zero collision Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -70,7 +74,7 @@ extension `mock factory zero collision Tests`.Unit {
                 }
             }
             """
-        let findings = `mock factory zero collision Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`mock factory zero collision Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 }

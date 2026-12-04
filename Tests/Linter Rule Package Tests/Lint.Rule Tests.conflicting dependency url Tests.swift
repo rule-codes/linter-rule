@@ -5,14 +5,15 @@ import Testing
 
 @testable import Linter_Rule_Package
 
-@Suite
-struct `conflicting dependency url Tests` {
-    @Suite struct Unit {}
-    @Suite struct Exemption {}
-    @Suite struct `Edge Case` {}
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `conflicting dependency url Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `conflicting dependency url Tests` {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests` {
     static func manifest(_ dependencies: Swift::String) -> Swift::String {
         """
         // swift-tools-version: 6.4
@@ -62,22 +63,22 @@ extension `conflicting dependency url Tests` {
     }
 }
 
-extension `conflicting dependency url Tests`.Unit {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests`.Unit {
     @Test
     func `conflict in the root manifest is flagged`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
-        let findings = `conflicting dependency url Tests`.findings(fixture)
+        let findings = `Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture)
         #expect(findings.count == 1)
         if findings.count == 1 {
             #expect(findings[0].identifier == "conflicting dependency url")
-            #expect(`conflicting dependency url Tests`.line(findings[0]) == "7")
+            #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.line(findings[0]) == "7")
             #expect(findings[0].message.contains("`swift-interface` is pinned at `https://github.com/coenttb/swift-interface.git`"))
             #expect(findings[0].message.contains("this manifest spells it `https://github.com/swift-molecules/swift-interface.git`"))
         }
@@ -86,26 +87,26 @@ extension `conflicting dependency url Tests`.Unit {
     @Test
     func `conflict in a checkout manifest is flagged`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 """
                         .package(url: "https://github.com/coenttb/swift-interface.git", branch: "main"),
                         .package(url: "https://github.com/coenttb/swift-interface-composable-architecture", branch: "main"),
                 """
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-interface", "https://github.com/coenttb/swift-interface.git"),
                 ("swift-interface-composable-architecture", "https://github.com/coenttb/swift-interface-composable-architecture"),
             ]),
             ".build/checkouts/swift-interface-composable-architecture/Package.swift":
-                `conflicting dependency url Tests`.manifest(
+                `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                     #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
                 ),
-            ".build/checkouts/swift-interface/Package.swift": `conflicting dependency url Tests`.manifest(""),
+            ".build/checkouts/swift-interface/Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(""),
         ])
-        let findings = `conflicting dependency url Tests`.findings(fixture)
+        let findings = `Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture)
         #expect(findings.count == 1)
         if findings.count == 1 {
-            #expect(`conflicting dependency url Tests`.line(findings[0]) == "7")
+            #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.line(findings[0]) == "7")
             #expect(
                 findings[0].message.contains(
                     "`.build/checkouts/swift-interface-composable-architecture/Package.swift:7` spells it "
@@ -118,39 +119,39 @@ extension `conflicting dependency url Tests`.Unit {
     @Test
     func `checkout directory is found case-insensitively`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 #"        .package(url: "https://github.com/pointfreeco/Swift-Dependencies", from: "1.0.0"),"#
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-dependencies", "https://github.com/pointfreeco/Swift-Dependencies"),
                 ("swift-clocks", "https://github.com/pointfreeco/swift-clocks"),
             ]),
-            ".build/checkouts/Swift-Dependencies/Package.swift": `conflicting dependency url Tests`.manifest(
+            ".build/checkouts/Swift-Dependencies/Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 #"        .package(url: "https://github.com/someone-else/swift-clocks", from: "1.0.0"),"#
             ),
         ])
-        let findings = `conflicting dependency url Tests`.findings(fixture)
+        let findings = `Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture)
         #expect(findings.count == 1)
         #expect(findings.first?.message.contains("`swift-clocks`") == true)
     }
 }
 
-extension `conflicting dependency url Tests`.Exemption {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests`.`Edge Case` {
     @Test
     func `canonically equal spellings are clean`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 """
                         .package(url: "https://github.com/Coenttb/Swift-Interface/", branch: "main"),
                         .package(url: "https://github.com/coenttb/swift-interface-composable-architecture", branch: "main"),
                 """
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-interface", "https://github.com/coenttb/swift-interface.git"),
                 ("swift-interface-composable-architecture", "https://github.com/coenttb/swift-interface-composable-architecture"),
             ]),
             ".build/checkouts/swift-interface-composable-architecture/Package.swift":
-                `conflicting dependency url Tests`.manifest(
+                `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                     """
                             .package(url: "git@github.com:coenttb/swift-interface.git", branch: "main"),
                             .package(url: "ssh://git@github.com/coenttb/swift-interface", branch: "main"),
@@ -158,43 +159,43 @@ extension `conflicting dependency url Tests`.Exemption {
                     """
                 ),
         ])
-        #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).isEmpty)
     }
 
     @Test
     func `unpinned identity spelled two ways is clean`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 """
                         .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.0.0"),
                         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.0.0"),
                 """
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-dependencies", "https://github.com/pointfreeco/swift-dependencies")
             ]),
-            ".build/checkouts/swift-dependencies/Package.swift": `conflicting dependency url Tests`.manifest(
+            ".build/checkouts/swift-dependencies/Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 #"        .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.0.0"),"#
             ),
         ])
-        #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).isEmpty)
     }
 
     @Test
     func `absent Package resolved is clean`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 #"        .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),"#
             )
         ])
-        #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).isEmpty)
     }
 
     @Test
     func `non-manifest files never fire`() throws {
         let fixture = try Lint.Source.Fixture(files: [
             "Sources/A/File.swift": #"let url = "https://github.com/swift-molecules/swift-interface.git""#,
-            "Sources/A/Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Sources/A/Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
@@ -210,16 +211,16 @@ extension `conflicting dependency url Tests`.Exemption {
     }
 }
 
-extension `conflicting dependency url Tests`.`Edge Case` {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests`.`Edge Case` {
     @Test
     func `canonical location drops scheme user git suffix and slash`() {
         let expected = "github.com/coenttb/swift-interface"
-        #expect(packageConflictingDependencyURLCanonical("https://github.com/coenttb/swift-interface.git") == expected)
-        #expect(packageConflictingDependencyURLCanonical("git@github.com:coenttb/swift-interface.git") == expected)
-        #expect(packageConflictingDependencyURLCanonical("ssh://git@github.com/coenttb/swift-interface") == expected)
-        #expect(packageConflictingDependencyURLCanonical("HTTPS://GitHub.com/Coenttb/Swift-Interface/") == expected)
+        #expect(Lint.Rule.Package.canonical(location: "https://github.com/coenttb/swift-interface.git") == expected)
+        #expect(Lint.Rule.Package.canonical(location: "git@github.com:coenttb/swift-interface.git") == expected)
+        #expect(Lint.Rule.Package.canonical(location: "ssh://git@github.com/coenttb/swift-interface") == expected)
+        #expect(Lint.Rule.Package.canonical(location: "HTTPS://GitHub.com/Coenttb/Swift-Interface/") == expected)
         #expect(
-            packageConflictingDependencyURLCanonical("https://github.com/swift-molecules/swift-interface.git")
+            Lint.Rule.Package.canonical(location: "https://github.com/swift-molecules/swift-interface.git")
                 != expected
         )
     }
@@ -241,7 +242,7 @@ extension `conflicting dependency url Tests`.`Edge Case` {
             }
             """
         #expect(
-            packageConflictingDependencyURLPins(version1)
+            Lint.Rule.Package.pins(version1)
                 == ["swift-interface": "https://github.com/coenttb/Swift-Interface.git"]
         )
     }
@@ -249,22 +250,22 @@ extension `conflicting dependency url Tests`.`Edge Case` {
     @Test
     func `several conflicting spellings each report`() throws {
         let fixture = try Lint.Source.Fixture(files: [
-            "Package.swift": `conflicting dependency url Tests`.manifest(
+            "Package.swift": `Lint.Rule Tests`.`conflicting dependency url Tests`.manifest(
                 """
                         .package(url: "https://github.com/swift-molecules/swift-interface.git", branch: "main"),
                         .package(url: "https://github.com/swift-atoms/swift-interface.git", branch: "main"),
                 """
             ),
-            "Package.resolved": `conflicting dependency url Tests`.resolved([
+            "Package.resolved": `Lint.Rule Tests`.`conflicting dependency url Tests`.resolved([
                 ("swift-interface", "https://github.com/coenttb/swift-interface.git")
             ]),
         ])
-        let findings = `conflicting dependency url Tests`.findings(fixture)
-        #expect(findings.map(`conflicting dependency url Tests`.line) == ["7", "8"])
+        let findings = `Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture)
+        #expect(findings.map(`Lint.Rule Tests`.`conflicting dependency url Tests`.line) == ["7", "8"])
     }
 }
 
-extension `conflicting dependency url Tests` {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests` {
     /// A checkout `tca` whose product `Feature` builds target `Feature`; `uses` are that target's dependencies,
     /// and `Helpers`, which no product names, depends on `helpers`.
     static func checkout(uses: Swift::String, helpers: Swift::String = "") -> Swift::String {
@@ -305,49 +306,49 @@ extension `conflicting dependency url Tests` {
     }
 }
 
-extension `conflicting dependency url Tests`.Exemption {
+extension `Lint.Rule Tests`.`conflicting dependency url Tests`.`Edge Case` {
     @Test
     func `a checkout's spelling used only under a trait no one enables is clean`() throws {
-        let fixture = try `conflicting dependency url Tests`.graph(
+        let fixture = try `Lint.Rule Tests`.`conflicting dependency url Tests`.graph(
             root: "",
-            checkout: `conflicting dependency url Tests`.checkout(
+            checkout: `Lint.Rule Tests`.`conflicting dependency url Tests`.checkout(
                 uses: #".product(name: "Dependencies", package: "swift-dependencies", condition: .when(traits: ["Dependencies"]))"#
             )
         )
-        #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).isEmpty)
     }
 
     @Test
     func `a checkout's spelling used only by a target no product reaches is clean`() throws {
-        let fixture = try `conflicting dependency url Tests`.graph(
+        let fixture = try `Lint.Rule Tests`.`conflicting dependency url Tests`.graph(
             root: "",
-            checkout: `conflicting dependency url Tests`.checkout(
+            checkout: `Lint.Rule Tests`.`conflicting dependency url Tests`.checkout(
                 uses: "",
                 helpers: #".product(name: "Dependencies", package: "swift-dependencies")"#
             )
         )
-        #expect(`conflicting dependency url Tests`.findings(fixture).isEmpty)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).isEmpty)
     }
 
     @Test
     func `a checkout's spelling a product's target uses is flagged`() throws {
-        let fixture = try `conflicting dependency url Tests`.graph(
+        let fixture = try `Lint.Rule Tests`.`conflicting dependency url Tests`.graph(
             root: "",
-            checkout: `conflicting dependency url Tests`.checkout(
+            checkout: `Lint.Rule Tests`.`conflicting dependency url Tests`.checkout(
                 uses: #".product(name: "Dependencies", package: "swift-dependencies")"#
             )
         )
-        #expect(`conflicting dependency url Tests`.findings(fixture).count == 1)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).count == 1)
     }
 
     @Test
     func `a checkout's spelling used under a trait the graph enables is flagged`() throws {
-        let fixture = try `conflicting dependency url Tests`.graph(
+        let fixture = try `Lint.Rule Tests`.`conflicting dependency url Tests`.graph(
             root: #""Dependencies""#,
-            checkout: `conflicting dependency url Tests`.checkout(
+            checkout: `Lint.Rule Tests`.`conflicting dependency url Tests`.checkout(
                 uses: #".product(name: "Dependencies", package: "swift-dependencies", condition: .when(traits: ["Dependencies"]))"#
             )
         )
-        #expect(`conflicting dependency url Tests`.findings(fixture).count == 1)
+        #expect(`Lint.Rule Tests`.`conflicting dependency url Tests`.findings(fixture).count == 1)
     }
 }

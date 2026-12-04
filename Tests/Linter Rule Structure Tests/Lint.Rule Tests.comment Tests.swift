@@ -4,20 +4,24 @@ import Testing
 
 @testable import Linter_Rule_Structure
 
-@Suite
-struct `comment Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
+enum `Lint.Rule Tests` {}
+
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `comment Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
 }
 
-extension `comment Tests` {
+extension `Lint.Rule Tests`.`comment Tests` {
     static func lines(in source: String, file: String = "/Sources/X/File.swift") -> [String] {
         let parsed = Lint.Source.parsed(from: source, file: file)
         return Lint.Rule.comment.observe(parsed, .warning).findings.map { "\($0.location.line)" }
     }
 }
 
-extension `comment Tests`.Unit {
+extension `Lint.Rule Tests`.`comment Tests`.Unit {
     @Test
     func `controls hold`() {
         for outcome in Lint.Rule.comment.outcomes() {
@@ -35,11 +39,11 @@ extension `comment Tests`.Unit {
                 let value = 1 // Trailing.
             }
             """
-        #expect(`comment Tests`.lines(in: source) == ["1", "3", "4", "5"])
+        #expect(`Lint.Rule Tests`.`comment Tests`.lines(in: source) == ["1", "3", "4", "5"])
     }
 }
 
-extension `comment Tests`.`Edge Case` {
+extension `Lint.Rule Tests`.`comment Tests`.`Edge Case` {
     @Test
     func `a directive and its reason are admitted inside a body`() {
         let source = """
@@ -49,12 +53,12 @@ extension `comment Tests`.`Edge Case` {
                 let value = 1
             }
             """
-        #expect(`comment Tests`.lines(in: source).isEmpty)
+        #expect(`Lint.Rule Tests`.`comment Tests`.lines(in: source).isEmpty)
     }
 
     @Test
     func `the tools version line is admitted only as written by SwiftPM`() {
-        #expect(`comment Tests`.lines(in: "// swift-tools-version: 6.4\nlet x = 1").isEmpty)
-        #expect(`comment Tests`.lines(in: "// tools version 6.4\nlet x = 1") == ["1"])
+        #expect(`Lint.Rule Tests`.`comment Tests`.lines(in: "// swift-tools-version: 6.4\nlet x = 1").isEmpty)
+        #expect(`Lint.Rule Tests`.`comment Tests`.lines(in: "// tools version 6.4\nlet x = 1") == ["1"])
     }
 }

@@ -6,14 +6,16 @@ import Testing
 
 @testable import Linter_Rule_Memory
 
-@Suite
-struct `unchecked sendable noncopyable Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `unchecked sendable noncopyable Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
 }
 
-extension `unchecked sendable noncopyable Tests` {
+extension `Lint.Rule Tests`.`unchecked sendable noncopyable Tests` {
     static func findings(
         in source: Swift::String,
         file: Swift::String = "Sources/X/Test.swift"
@@ -23,13 +25,13 @@ extension `unchecked sendable noncopyable Tests` {
     }
 }
 
-extension `unchecked sendable noncopyable Tests`.Unit {
+extension `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.Unit {
     @Test
     func `noncopyable struct with unchecked Sendable is flagged`() {
         let source = """
             struct Reader: ~Copyable, @unchecked Sendable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -38,7 +40,7 @@ extension `unchecked sendable noncopyable Tests`.Unit {
         let source = """
             struct Reader: ~Copyable, Sendable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -48,7 +50,7 @@ extension `unchecked sendable noncopyable Tests`.Unit {
         let source = """
             final class Foo: @unchecked Sendable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -57,7 +59,7 @@ extension `unchecked sendable noncopyable Tests`.Unit {
         let source = """
             struct Reader: ~Copyable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -67,7 +69,7 @@ extension `unchecked sendable noncopyable Tests`.Unit {
         let source = """
             struct Arena: ~Copyable, @unsafe @unchecked Sendable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -76,12 +78,12 @@ extension `unchecked sendable noncopyable Tests`.Unit {
         let source = """
             struct Foo: Sendable {}
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 }
 
-extension `unchecked sendable noncopyable Tests`.`Edge Case` {
+extension `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.`Edge Case` {
     @Test
     func `noncopyable struct storing only Sendable values is flagged`() {
         let source = """
@@ -91,7 +93,7 @@ extension `unchecked sendable noncopyable Tests`.`Edge Case` {
                 var handler: @Sendable () -> Void
             }
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -103,7 +105,7 @@ extension `unchecked sendable noncopyable Tests`.`Edge Case` {
                 let count: Int
             }
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -114,7 +116,7 @@ extension `unchecked sendable noncopyable Tests`.`Edge Case` {
                 let body: (() -> Void)?
             }
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -127,7 +129,7 @@ extension `unchecked sendable noncopyable Tests`.`Edge Case` {
                 let count: Int
             }
             """
-        let findings = `unchecked sendable noncopyable Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable noncopyable Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 }

@@ -6,14 +6,16 @@ import Testing
 
 @testable import Linter_Rule_Memory
 
-@Suite
-struct `unchecked sendable categorization Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `unchecked sendable categorization Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
 }
 
-extension `unchecked sendable categorization Tests` {
+extension `Lint.Rule Tests`.`unchecked sendable categorization Tests` {
     static func findings(
         in source: Swift::String,
         file: Swift::String = "Sources/X/Test.swift"
@@ -23,14 +25,14 @@ extension `unchecked sendable categorization Tests` {
     }
 }
 
-extension `unchecked sendable categorization Tests`.Unit {
+extension `Lint.Rule Tests`.`unchecked sendable categorization Tests`.Unit {
 
     @Test
     func `unchecked Sendable without unsafe is permitted`() {
         let source = """
             final class Foo: @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -39,7 +41,7 @@ extension `unchecked sendable categorization Tests`.Unit {
         let source = """
             final class Foo: @unsafe @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -48,7 +50,7 @@ extension `unchecked sendable categorization Tests`.Unit {
         let source = """
             struct Foo: Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -57,7 +59,7 @@ extension `unchecked sendable categorization Tests`.Unit {
         let source = """
             extension Bar: @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -66,7 +68,7 @@ extension `unchecked sendable categorization Tests`.Unit {
         let source = """
             extension Bar: @unsafe @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -75,7 +77,7 @@ extension `unchecked sendable categorization Tests`.Unit {
         let source = """
             actor Foo: @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -86,7 +88,7 @@ extension `unchecked sendable categorization Tests`.Unit {
             @unsafe
             public struct UnsafeWrapper: @unchecked Sendable {}
             """
-        let findings = `unchecked sendable categorization Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`unchecked sendable categorization Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 }

@@ -6,14 +6,18 @@ import Testing
 
 @testable import Linter_Rule_Suppression
 
-@Suite
-struct `malformed suppression directive Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+enum `Lint.Rule Tests` {}
+
+extension `Lint.Rule Tests` {
+    @Suite
+    struct `malformed suppression directive Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
 }
 
-extension `malformed suppression directive Tests` {
+extension `Lint.Rule Tests`.`malformed suppression directive Tests` {
     static func findings(
         in source: String,
         file: String = "/Sources/X/File.swift"
@@ -23,14 +27,14 @@ extension `malformed suppression directive Tests` {
     }
 }
 
-extension `malformed suppression directive Tests`.Unit {
+extension `Lint.Rule Tests`.`malformed suppression directive Tests`.Unit {
     @Test
     func `block form without next or line is flagged`() {
         let source = """
             // swift-linter:disable unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -40,7 +44,7 @@ extension `malformed suppression directive Tests`.Unit {
             // swift-linter:enable unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -50,7 +54,7 @@ extension `malformed suppression directive Tests`.Unit {
             // swift-linter:disable:next
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -59,7 +63,7 @@ extension `malformed suppression directive Tests`.Unit {
 
         let source =
             "// swift-linter:disable:next \nlet value = compute()"
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -69,7 +73,7 @@ extension `malformed suppression directive Tests`.Unit {
             // swift-linter:disable:this unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 
@@ -79,19 +83,19 @@ extension `malformed suppression directive Tests`.Unit {
             //swift-linter:disable:next unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
 }
 
-extension `malformed suppression directive Tests`.`Edge Case` {
+extension `Lint.Rule Tests`.`malformed suppression directive Tests`.`Edge Case` {
     @Test
     func `well-formed disable next is permitted`() {
         let source = """
             // swift-linter:disable:next unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -100,7 +104,7 @@ extension `malformed suppression directive Tests`.`Edge Case` {
         let source = """
             let value = compute() // swift-linter:disable:line raw value access
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -110,7 +114,7 @@ extension `malformed suppression directive Tests`.`Edge Case` {
             // swiftlint:disable:next force_cast
             let value = compute() as! Int
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -122,7 +126,7 @@ extension `malformed suppression directive Tests`.`Edge Case` {
             let value = compute()
             // swiftlint:enable no_foundation_import_warning typed_throws_required
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -132,7 +136,7 @@ extension `malformed suppression directive Tests`.`Edge Case` {
             // see swift-linter:disable:next in the engine docs for the grammar
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 
@@ -143,7 +147,7 @@ extension `malformed suppression directive Tests`.`Edge Case` {
             /// swift-linter:disable:next unchecked call site
             let value = compute()
             """
-        let findings = `malformed suppression directive Tests`.findings(in: source)
+        let findings = `Lint.Rule Tests`.`malformed suppression directive Tests`.findings(in: source)
         #expect(findings.isEmpty)
     }
 }
