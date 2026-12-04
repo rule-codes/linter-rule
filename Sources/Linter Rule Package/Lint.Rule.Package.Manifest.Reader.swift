@@ -79,7 +79,7 @@ extension Lint.Rule.Package.Manifest {
                 } else {
                     request.defaults = true
                 }
-                manifest.requests[packageConflictingDependencyURLIdentity(url)] = request
+                manifest.requests[Lint.Rule.Package.identity(location: url)] = request
             }
         }
 

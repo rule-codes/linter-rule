@@ -196,8 +196,8 @@ let package = Package(
             name: "Linter Rules Test Support",
             dependencies: [
 
-                .product(name: "Byte", package: "byte"),
-                .product(name: "File System", package: "file-system"),
+                .product(name: "Byte Test Support", package: "byte"),
+                .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Lint Test Support", package: "lint"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),

@@ -11,9 +11,9 @@ extension Lint.Source {
         public let files: [Swift::String: Swift::String]
 
         public init(files: [Swift::String: Swift::String]) throws(Failure) {
-            let root = try Self.temporaryRoot(prefix: "linter-rules-fixture-")
+            let root = try Self.temporary(prefix: "linter-rules-fixture-")
             for (relative, content) in files {
-                do {
+                do throws(Failure) {
                     try Self.write(content, to: root + "/" + relative)
                 } catch {
                     Self.remove(root)
@@ -52,7 +52,7 @@ extension Lint.Source.Fixture {
 extension Lint.Source.Fixture {
 
     /// A fresh path in the platform's temporary directory, written with `/` separators.
-    public static func temporaryRoot(prefix: Swift::String) throws(Failure) -> Swift::String {
+    public static func temporary(prefix: Swift::String) throws(Failure) -> Swift::String {
         var random = Swift::SystemRandomNumberGenerator()
         do {
             let path = try File.Path.Temporary.deterministic(prefix: prefix, key: "\(random.next())", suffix: "")
@@ -60,6 +60,11 @@ extension Lint.Source.Fixture {
         } catch {
             throw Failure(reason: "no temporary directory: \(error)")
         }
+    }
+
+    @available(*, deprecated, renamed: "temporary(prefix:)")
+    public static func temporaryRoot(prefix: Swift::String) throws(Failure) -> Swift::String {
+        try temporary(prefix: prefix)
     }
 
     /// Writes `content` to `raw`, creating the directories above it.
@@ -80,7 +85,10 @@ extension Lint.Source.Fixture {
 
     /// Removes `raw` and everything under it; a path that is already gone is not an error.
     public static func remove(_ raw: Swift::String) {
-        guard let path = try? File.Path(raw) else { return }
-        _ = try? File.System.Delete.delete(at: path, recursive: true)
+        do {
+            try File.System.Delete.delete(at: try File.Path(raw), recursive: true)
+        } catch {
+            return
+        }
     }
 }

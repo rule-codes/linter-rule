@@ -24,11 +24,11 @@ extension Lint.Scope.Declaration {
     }
 
     public static func qualified(type node: Syntax) -> Swift::String? {
-        guard let own = typeComponent(of: node) else { return nil }
+        guard let own = Self.component(type: node) else { return nil }
         var components: [Swift::String] = [own]
         var current: Syntax? = node.parent
         while let ancestor = current {
-            if let component = typeComponent(of: ancestor) {
+            if let component = Self.component(type: ancestor) {
                 components.append(component)
             }
             current = ancestor.parent
@@ -36,24 +36,34 @@ extension Lint.Scope.Declaration {
         return components.reversed().joined(separator: ".")
     }
 
-    public static func typeComponent(of node: Syntax) -> Swift::String? {
+    public static func component(type node: Syntax) -> Swift::String? {
         if let decl = node.as(StructDeclSyntax.self) { return unescaped(decl.name.text) }
         if let decl = node.as(ClassDeclSyntax.self) { return unescaped(decl.name.text) }
         if let decl = node.as(EnumDeclSyntax.self) { return unescaped(decl.name.text) }
         if let decl = node.as(ActorDeclSyntax.self) { return unescaped(decl.name.text) }
         if let decl = node.as(ProtocolDeclSyntax.self) { return unescaped(decl.name.text) }
-        if let decl = node.as(ExtensionDeclSyntax.self) { return typeName(decl.extendedType) }
+        if let decl = node.as(ExtensionDeclSyntax.self) { return name(type: decl.extendedType) }
         return nil
     }
 
-    public static func typeName(_ type: TypeSyntax) -> Swift::String {
+    public static func name(type: TypeSyntax) -> Swift::String {
         if let identifier = type.as(IdentifierTypeSyntax.self) {
             return unescaped(identifier.name.text)
         }
         if let member = type.as(MemberTypeSyntax.self) {
-            return typeName(member.baseType) + "." + unescaped(member.name.text)
+            return name(type: member.baseType) + "." + unescaped(member.name.text)
         }
         return type.trimmedDescription
+    }
+
+    @available(*, deprecated, renamed: "component(type:)")
+    public static func typeComponent(of node: Syntax) -> Swift::String? {
+        component(type: node)
+    }
+
+    @available(*, deprecated, renamed: "name(type:)")
+    public static func typeName(_ type: TypeSyntax) -> Swift::String {
+        name(type: type)
     }
 
     public static func leaf(_ type: TypeSyntax) -> Swift::String {
@@ -79,7 +89,7 @@ extension Lint.Scope.Declaration {
     }
 
     fileprivate static func component(of node: Syntax) -> Swift::String? {
-        if let type = typeComponent(of: node) { return type }
+        if let type = component(type: node) { return type }
         if let decl = node.as(FunctionDeclSyntax.self) {
             return unescaped(decl.name.text) + signature(decl.signature.parameterClause)
         }

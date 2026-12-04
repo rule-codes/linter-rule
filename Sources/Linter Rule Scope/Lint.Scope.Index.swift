@@ -22,24 +22,39 @@ extension Lint.Scope {
 
 extension Lint.Scope.Index {
 
-    /// Views, and the modifiers and styles that draw views, which are held to the same rules.
-    public static let viewProtocols: Swift::Set<Swift::String> = [
-        "View", "ViewModifier", "ButtonStyle", "PrimitiveButtonStyle", "DisclosureGroupStyle", "ToggleStyle",
-        "LabelStyle", "LabeledContentStyle", "GroupBoxStyle", "MenuStyle", "ProgressViewStyle", "ControlGroupStyle",
-    ]
+    /// The protocols the index reads: `view`, views and the modifiers and styles that draw views, which are held
+    /// to the same rules; `representable`, the types that wrap a platform view.
+    public static let protocols: (view: Swift::Set<Swift::String>, representable: Swift::Set<Swift::String>) = (
+        view: [
+            "View", "ViewModifier", "ButtonStyle", "PrimitiveButtonStyle", "DisclosureGroupStyle", "ToggleStyle",
+            "LabelStyle", "LabeledContentStyle", "GroupBoxStyle", "MenuStyle", "ProgressViewStyle", "ControlGroupStyle",
+        ],
+        representable: ["UIViewRepresentable", "NSViewRepresentable"]
+    )
 
     /// Macros that make the type they are attached to a view, such as `@View(Feature.self)`.
-    public static let viewMacros: Swift::Set<Swift::String> = ["View"]
+    public static let macros: Swift::Set<Swift::String> = ["View"]
 
-    public static let representableProtocols: Swift::Set<Swift::String> = [
-        "UIViewRepresentable", "NSViewRepresentable",
-    ]
+    @available(*, deprecated, renamed: "protocols.view")
+    public static var viewProtocols: Swift::Set<Swift::String> { protocols.view }
 
-    public mutating func formUnion(_ other: Self) {
+    @available(*, deprecated, renamed: "macros")
+    public static var viewMacros: Swift::Set<Swift::String> { macros }
+
+    @available(*, deprecated, renamed: "protocols.representable")
+    public static var representableProtocols: Swift::Set<Swift::String> { protocols.representable }
+
+    /// Adds every name of `other` to this index.
+    public mutating func merge(_ other: Self) {
         views.formUnion(other.views)
         representables.formUnion(other.representables)
         observables.formUnion(other.observables)
         features.formUnion(other.features)
+    }
+
+    @available(*, deprecated, renamed: "merge(_:)")
+    public mutating func formUnion(_ other: Self) {
+        merge(other)
     }
 
     public init(tree: SourceFileSyntax) {
@@ -64,7 +79,7 @@ extension Lint.Scope.Index {
     public static func of(_ source: borrowing Lint.Source.Parsed) -> Self {
         var index = Self(tree: source.tree)
         if let root = Lint.Scope.File.root(of: source) {
-            index.formUnion(cached(root: root))
+            index.merge(cached(root: root))
         }
         return index
     }
@@ -74,10 +89,15 @@ extension Lint.Scope.Index {
     fileprivate static func cached(root: Swift::String) -> Self {
         if let hit = cache.withLock({ $0[root] }) { return hit }
         var index = Self()
-        guard let directory = try? File.Directory(validating: root) else { return index }
-        for path in Lint.Scope.File.swiftFiles(under: directory) {
+        let directory: File.Directory
+        do {
+            directory = try File.Directory(validating: root)
+        } catch {
+            return index
+        }
+        for path in Lint.Scope.File.sources(under: directory) {
             guard let text = Lint.Scope.File.text(at: path) else { continue }
-            index.formUnion(Self(tree: Parser.parse(source: text)))
+            index.merge(Self(tree: Parser.parse(source: text)))
         }
         cache.withLock { $0[root] = index }
         return index
@@ -137,12 +157,12 @@ extension Lint.Scope.Index {
             isClass: Swift::Bool
         ) {
             guard let name = Lint.Scope.Declaration.qualified(type: Syntax(node)) else { return }
-            if Lint.Scope.Index.conforms(inheritance, to: Lint.Scope.Index.viewProtocols)
-                || Lint.Scope.Index.attributed(attributes, Lint.Scope.Index.viewMacros)
+            if Lint.Scope.Index.conforms(inheritance, to: Lint.Scope.Index.protocols.view)
+                || Lint.Scope.Index.attributed(attributes, Lint.Scope.Index.macros)
             {
                 index.views.insert(name)
             }
-            if Lint.Scope.Index.conforms(inheritance, to: Lint.Scope.Index.representableProtocols) {
+            if Lint.Scope.Index.conforms(inheritance, to: Lint.Scope.Index.protocols.representable) {
                 index.representables.insert(name)
             }
             if isClass, Lint.Scope.Index.attributed(attributes, ["Observable"]) {
