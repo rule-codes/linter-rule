@@ -148,7 +148,7 @@ internal final class MemoryExtensionNoncopyableConstraintVisitor: SyntaxVisitor 
     }
 
     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
-        if source.filePath.contains(" where ") {
+        if source.name.path.contains(" where ") {
             return .visitChildren
         }
         if extensionTargetIsSyntacticallyNonGeneric(node) {
@@ -186,12 +186,7 @@ internal final class MemoryExtensionNoncopyableConstraintVisitor: SyntaxVisitor 
         let location = converter.location(for: node.extendedType.positionAfterSkippingLeadingTrivia)
         matches.append(
             Diagnostic.Record(
-                location: Source.Location(
-                    fileID: source.fileID,
-                    filePath: source.filePath,
-                    line: location.line,
-                    column: location.column
-                ),
+                location: Source.Location.init(fileID: source.name.id, filePath: source.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
                 severity: severity,
                 identifier: "extension noncopyable constraint",
                 message: memoryExtensionNoncopyableConstraintMessage

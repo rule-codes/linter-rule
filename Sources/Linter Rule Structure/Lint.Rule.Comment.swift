@@ -119,12 +119,7 @@ extension Lint.Rule.Comment {
         .map { position in
             let location = converter.location(for: position)
             return Diagnostic.Record(
-                location: Source.Location(
-                    fileID: file.fileID,
-                    filePath: file.filePath,
-                    line: location.line,
-                    column: location.column
-                ),
+                location: Source.Location.init(fileID: file.name.id, filePath: file.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
                 severity: severity,
                 identifier: "comment",
                 message: Self.message

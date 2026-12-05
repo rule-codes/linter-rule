@@ -77,7 +77,7 @@ extension Lint.Source.Fixture {
         }
         let bytes = [Byte](utf8: content)
         do {
-            try File.System.Write.Atomic.write(bytes.span, to: path, createIntermediates: true)
+            try File.System.Write.Atomic.write(bytes.span, to: path, intermediates: true ? .created : .required)
         } catch {
             throw Failure(reason: "write failed: \(raw): \(error)")
         }
@@ -86,7 +86,7 @@ extension Lint.Source.Fixture {
     /// Removes `raw` and everything under it; a path that is already gone is not an error.
     public static func remove(_ raw: Swift::String) {
         do {
-            try File.System.Delete.delete(at: try File.Path(raw), recursive: true)
+            try File.System.Delete.delete(at: try File.Path(raw), contents: true ? .deleted : .kept)
         } catch {
             return
         }

@@ -102,7 +102,7 @@ extension Lint.Rule.Package {
         let runPath = Swift::String(describing: source.path)
         guard runPath == "Package.swift" || runPath.hasSuffix("/Package.swift") else { return [] }
 
-        let filePath = source.file.filePath
+        let filePath = source.file.name.path
         guard filePath.hasSuffix("/Package.swift") else { return [] }
         let root = Swift::String(filePath.dropLast("/Package.swift".count))
         guard let resolved = Lint.Scope.File.text(at: root + "/Package.resolved") else { return [] }
@@ -181,12 +181,7 @@ extension Lint.Rule.Package {
                 let location = source.converter.location(for: position)
                 records.append(
                     Diagnostic.Record(
-                        location: Source.Location(
-                            fileID: source.file.fileID,
-                            filePath: source.file.filePath,
-                            line: location.line,
-                            column: location.column
-                        ),
+                        location: Source.Location.init(fileID: source.file.name.id, filePath: source.file.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
                         severity: severity,
                         identifier: "conflicting dependency url",
                         message: "[conflicting dependency url]: `\(identity)` is pinned at `\(pinned)`, but "

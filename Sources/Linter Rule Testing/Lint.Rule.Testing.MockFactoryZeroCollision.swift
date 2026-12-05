@@ -127,7 +127,7 @@ internal final class TestingMockFactoryZeroCollisionVisitor: SyntaxVisitor {
 
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
 
-        if !source.filePath.contains("/Tests/") {
+        if !source.name.path.contains("/Tests/") {
             return .visitChildren
         }
         guard isUnsafeBitCast(node.calledExpression) else { return .visitChildren }
@@ -138,12 +138,7 @@ internal final class TestingMockFactoryZeroCollisionVisitor: SyntaxVisitor {
         let location = converter.location(for: node.positionAfterSkippingLeadingTrivia)
         matches.append(
             Diagnostic.Record(
-                location: Source.Location(
-                    fileID: source.fileID,
-                    filePath: source.filePath,
-                    line: location.line,
-                    column: location.column
-                ),
+                location: Source.Location.init(fileID: source.name.id, filePath: source.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
                 severity: severity,
                 identifier: "mock factory zero collision",
                 message: `mock factory zero collision message`
