@@ -89,7 +89,12 @@ extension Lint.Rule {
                     else { continue }
                     findings.append(
                         Diagnostic.Record(
-                            location: Source.Location.init(fileID: source.file.name.id, filePath: source.file.name.path, line: Text.Line.Number(UInt(anchor.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(anchor.column)))),
+                            location: Source.Location(
+                                fileID: source.file.name.id,
+                                filePath: source.file.name.path,
+                                line: Text.Line.Number(UInt(anchor.line)),
+                                column: Text.Line.Column(_unchecked: Cardinal(UInt(anchor.column)))
+                            ),
                             severity: severity,
                             identifier: "undeclared module import",
                             message: "[undeclared module import] [PACKAGE-DEPENDENCY-DECLARED]: `\(path):\(entry.line)` "

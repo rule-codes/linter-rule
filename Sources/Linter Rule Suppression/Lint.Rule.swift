@@ -88,7 +88,12 @@ private func scanTriviaForMalformedDirectives(
         let location = converter.location(for: pieceStart)
         matches.append(
             Diagnostic.Record(
-                location: Source.Location.init(fileID: file.name.id, filePath: file.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
+                location: Source.Location(
+                    fileID: file.name.id,
+                    filePath: file.name.path,
+                    line: Text.Line.Number(UInt(location.line)),
+                    column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))
+                ),
                 severity: severity,
                 identifier: "malformed suppression directive",
                 message: `malformed suppression directive message`

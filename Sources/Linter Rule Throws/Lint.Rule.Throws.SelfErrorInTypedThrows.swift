@@ -67,7 +67,12 @@ internal final class ThrowsSelfErrorInTypedThrowsVisitor: SyntaxVisitor {
         let location = converter.location(for: typed.positionAfterSkippingLeadingTrivia)
         matches.append(
             Diagnostic.Record(
-                location: Source.Location.init(fileID: source.name.id, filePath: source.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
+                location: Source.Location(
+                    fileID: source.name.id,
+                    filePath: source.name.path,
+                    line: Text.Line.Number(UInt(location.line)),
+                    column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))
+                ),
                 severity: severity,
                 identifier: "typed throws cannot use self error",
                 message: throwsSelfErrorInTypedThrowsMessage

@@ -55,7 +55,12 @@ internal final class MemoryStructSendableClassMemberVisitor: SyntaxVisitor {
                     )
                     matches.append(
                         Diagnostic.Record(
-                            location: Source.Location.init(fileID: source.name.id, filePath: source.name.path, line: Text.Line.Number(UInt(location.line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))),
+                            location: Source.Location(
+                                fileID: source.name.id,
+                                filePath: source.name.path,
+                                line: Text.Line.Number(UInt(location.line)),
+                                column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))
+                            ),
                             severity: severity,
                             identifier: "sendable struct with class member",
                             message: memoryStructSendableClassMemberMessage
