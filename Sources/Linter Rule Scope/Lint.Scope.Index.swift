@@ -35,26 +35,12 @@ extension Lint.Scope.Index {
     /// Macros that make the type they are attached to a view, such as `@View(Feature.self)`.
     public static let macros: Swift::Set<Swift::String> = ["View"]
 
-    @available(*, deprecated, renamed: "protocols.view")
-    public static var viewProtocols: Swift::Set<Swift::String> { protocols.view }
-
-    @available(*, deprecated, renamed: "macros")
-    public static var viewMacros: Swift::Set<Swift::String> { macros }
-
-    @available(*, deprecated, renamed: "protocols.representable")
-    public static var representableProtocols: Swift::Set<Swift::String> { protocols.representable }
-
     /// Adds every name of `other` to this index.
     public mutating func merge(_ other: Self) {
         views.formUnion(other.views)
         representables.formUnion(other.representables)
         observables.formUnion(other.observables)
         features.formUnion(other.features)
-    }
-
-    @available(*, deprecated, renamed: "merge(_:)")
-    public mutating func formUnion(_ other: Self) {
-        merge(other)
     }
 
     public init(tree: SourceFileSyntax) {

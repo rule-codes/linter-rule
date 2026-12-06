@@ -1,5 +1,5 @@
 import Lint
-import Linter_Rules_Test_Support
+import Linter_Rule_Test_Support
 import SwiftParser
 import SwiftSyntax
 import Testing
@@ -208,7 +208,6 @@ extension `Lint.Rule Tests`.`typed throws cannot use self error Tests`.`Edge Cas
 
     @Test
     func `throws any Error is NOT flagged by this rule`() {
-        // swiftlint:disable:next no_existential_throws
         let source = "func f() throws(any Error) -> Int { 0 }"
         let findings = `Lint.Rule Tests`.`typed throws cannot use self error Tests`.findings(in: source)
         #expect(findings.isEmpty)

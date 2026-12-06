@@ -56,16 +56,6 @@ extension Lint.Scope.Declaration {
         return type.trimmedDescription
     }
 
-    @available(*, deprecated, renamed: "component(type:)")
-    public static func typeComponent(of node: Syntax) -> Swift::String? {
-        component(type: node)
-    }
-
-    @available(*, deprecated, renamed: "name(type:)")
-    public static func typeName(_ type: TypeSyntax) -> Swift::String {
-        name(type: type)
-    }
-
     public static func leaf(_ type: TypeSyntax) -> Swift::String {
         var current = type
         while true {

@@ -34,11 +34,6 @@ extension Lint.Scope.File {
         }
         return out.sorted()
     }
-
-    @available(*, deprecated, renamed: "sources(under:)")
-    public static func swiftFiles(under directory: File.Directory) -> [Swift::String] {
-        sources(under: directory)
-    }
 }
 
 extension Lint.Scope.File {

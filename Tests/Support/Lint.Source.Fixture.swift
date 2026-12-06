@@ -62,11 +62,6 @@ extension Lint.Source.Fixture {
         }
     }
 
-    @available(*, deprecated, renamed: "temporary(prefix:)")
-    public static func temporaryRoot(prefix: Swift::String) throws(Failure) -> Swift::String {
-        try temporary(prefix: prefix)
-    }
-
     /// Writes `content` to `raw`, creating the directories above it.
     public static func write(_ content: Swift::String, to raw: Swift::String) throws(Failure) {
         let path: File.Path

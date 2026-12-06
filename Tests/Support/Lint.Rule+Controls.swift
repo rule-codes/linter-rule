@@ -15,12 +15,6 @@ extension Lint.Rule {
         public var description: Swift::String {
             "\(control): expected \(expected), got \(actual)"
         }
-
-        @available(*, deprecated, renamed: "expected.applicability")
-        public var expectedApplicability: Lint.Rule.Observation.Applicability { expected.applicability }
-
-        @available(*, deprecated, renamed: "actual.applicability")
-        public var actualApplicability: Lint.Rule.Observation.Applicability { actual.applicability }
     }
 
     public func outcomes() -> [Outcome] {

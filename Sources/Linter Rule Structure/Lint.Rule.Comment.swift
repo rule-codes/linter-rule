@@ -93,12 +93,11 @@ extension Lint.Rule {
 
 extension Lint.Rule {
 
-    public enum Comment {}
+    internal enum Comment {}
 }
 
 extension Lint.Rule.Comment {
 
-    @usableFromInline
     internal static let message: Swift::String =
         "[comment] swift-linter-rules cd45d05: Swift carries no comments, `///` and `/* */` included; a name says what, a type or a test "
         + "whose name states it says why, an issue link in a name records a workaround, and history is dropped. "
