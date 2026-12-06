@@ -19,6 +19,21 @@ extension Lint.Rule {
                 expectation: .clean
             ),
             .init(
+                id: "noncopyable error conditional copyable",
+                source: "enum Either<Left: ~Copyable, Right: ~Copyable>: ~Copyable {}\n"
+                    + "extension Either: Copyable where Left: Copyable, Right: Copyable {}\n"
+                    + "extension Either: Swift.Error where Left: Swift.Error, Right: Swift.Error {}",
+                path: "Sources/Either/Either.swift",
+                expectation: .clean
+            ),
+            .init(
+                id: "noncopyable error conditional on one parameter",
+                source: "enum Either<Left: ~Copyable, Right: ~Copyable>: ~Copyable {}\n"
+                    + "extension Either: Error where Left: Error {}",
+                path: "Sources/Either/Either.swift",
+                expectation: .findings(1)
+            ),
+            .init(
                 id: "noncopyable error nonerror",
                 source: "struct Token: ~Copyable {}",
                 path: "Sources/Memory Core/NoncopyableToken.swift",
@@ -32,7 +47,7 @@ extension Lint.Rule {
                 source: source.file,
                 severity: severity,
                 converter: source.converter,
-                extensionConformances: collector.conformances
+                errorConditions: collector.errorConditions
             )
             visitor.walk(source.tree)
             return visitor.matches
@@ -49,26 +64,36 @@ internal let memoryErrorNoncopyableMessage: Swift::String =
     + "`.failure`) carrying the move-only value, or hold the move-only state in "
     + "a copyable handle and reference it from the error."
 
+/// Collects, per extended type, the `where` clause of each extension that adds `Error`; nil is an unconditional one.
 internal final class MemoryErrorNoncopyableExtensionCollector: SyntaxVisitor {
-    var conformances: [Swift::String: Swift::Set<Swift::String>] = [:]
+    var errorConditions: [Swift::String: [GenericWhereClauseSyntax?]] = [:]
 
     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
-        guard let clause = node.inheritanceClause else { return .visitChildren }
-        let key = node.extendedType.trimmedDescription
-        var leaves = conformances[key] ?? []
-        for inherited in clause.inheritedTypes {
-            var current = inherited.type
-            while let attributed = current.as(AttributedTypeSyntax.self) {
-                current = attributed.baseType
-            }
-            if let identifier = current.as(IdentifierTypeSyntax.self) {
-                leaves.insert(identifier.name.text)
-            }
-            if let member = current.as(MemberTypeSyntax.self) {
-                leaves.insert(member.name.text)
-            }
-        }
-        conformances[key] = leaves
+        guard let clause = node.inheritanceClause,
+            clause.inheritedTypes.contains(where: { memoryErrorNoncopyableIsError($0.type) })
+        else { return .visitChildren }
+        errorConditions[node.extendedType.trimmedDescription, default: []].append(node.genericWhereClause)
         return .visitChildren
     }
+}
+
+/// Whether `type` names `Swift.Error`, spelled `Error`, `Swift.Error` or `Swift::Error`, under any attributes.
+internal func memoryErrorNoncopyableIsError(_ type: TypeSyntax) -> Bool {
+    memoryErrorNoncopyableIsStandard(type, named: "Error")
+}
+
+internal func memoryErrorNoncopyableIsStandard(_ type: TypeSyntax, named name: Swift::String) -> Bool {
+    var current = type
+    while let attributed = current.as(AttributedTypeSyntax.self) {
+        current = attributed.baseType
+    }
+    if let identifier = current.as(IdentifierTypeSyntax.self) {
+        return identifier.name.text == name
+    }
+    if let member = current.as(MemberTypeSyntax.self), member.name.text == name,
+        let base = member.baseType.as(IdentifierTypeSyntax.self)
+    {
+        return base.name.text == "Swift"
+    }
+    return false
 }

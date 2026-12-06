@@ -132,3 +132,66 @@ extension `Lint.Rule Tests`.`noncopyable error Tests`.Unit {
         #expect(findings.count == 1)
     }
 }
+
+// rule-codes/rule#57: an `Error` conformance whose conditions make the type copyable.
+
+extension `Lint.Rule Tests`.`noncopyable error Tests`.`Edge Case` {
+    @Test
+    func `Error conditional on every noncopyable parameter being Error is permitted`() {
+        let source = """
+            public enum Either<Left: ~Copyable & ~Escapable, Right: ~Copyable & ~Escapable>: ~Copyable, ~Escapable {}
+            extension Either: Swift.Error where Left: Swift.Error, Right: Swift.Error {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.isEmpty)
+    }
+
+    @Test
+    func `Error conditional on module-selected Error and on Copyable is permitted`() {
+        let source = """
+            public struct Pair<First: ~Copyable, Second: ~Copyable>: ~Copyable {}
+            extension Pair: Swift::Error where First: Swift::Error, Second: Swift.Copyable & Sendable {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.isEmpty)
+    }
+
+    @Test
+    func `Error conditional on only one noncopyable parameter is flagged`() {
+        let source = """
+            enum Either<Left: ~Copyable, Right: ~Copyable>: ~Copyable {}
+            extension Either: Error where Left: Error {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.count == 1)
+    }
+
+    @Test
+    func `Error conditional on an unrelated constraint is flagged`() {
+        let source = """
+            enum Either<Left: ~Copyable, Right: ~Copyable>: ~Copyable {}
+            extension Either: Error where Left: Sendable, Right: Sendable {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.count == 1)
+    }
+
+    @Test
+    func `conditional Error on a noncopyable type without generic parameters is flagged`() {
+        let source = """
+            struct Token: ~Copyable {}
+            extension Token: Error where Self: Sendable {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.count == 1)
+    }
+
+    @Test
+    func `Error in the inheritance clause of a generic noncopyable type is flagged`() {
+        let source = """
+            struct Box<Value: ~Copyable>: Error, ~Copyable {}
+            """
+        let findings = `Lint.Rule Tests`.`noncopyable error Tests`.findings(in: source)
+        #expect(findings.count == 1)
+    }
+}
