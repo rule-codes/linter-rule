@@ -1,6 +1,5 @@
-internal import Byte
-internal import File_System
-public import Lint
+internal import File_System_Test_Support
+public import Linter_Rule
 
 extension Lint.Source {
 

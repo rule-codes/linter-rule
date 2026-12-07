@@ -1,1 +1,1 @@
-@_exported public import Lint
+@_exported public import Linter_Rule

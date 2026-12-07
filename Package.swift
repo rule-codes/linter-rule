@@ -179,6 +179,7 @@ let package = Package(
         .target(
             name: "Linter Rule",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
                 .product(name: "Lint", package: "lint"),
                 .target(name: "Linter Rule Idiom"),
                 .target(name: "Linter Rule Memory"),
@@ -189,18 +190,16 @@ let package = Package(
                 .target(name: "Linter Rule Testing"),
                 .target(name: "Linter Rule Throws"),
                 .target(name: "Linter Rule Concurrency"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
             ]
         ),
 
         .target(
             name: "Linter Rule Test Support",
             dependencies: [
-
-                .product(name: "Byte", package: "byte"),
+                .target(name: "Linter Rule"),
                 .product(name: "File System Test Support", package: "file-system"),
-                .product(name: "Lint", package: "lint"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
             ],
             path: "Tests/Support"
         ),
