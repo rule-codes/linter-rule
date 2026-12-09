@@ -1,6 +1,6 @@
 # linter-rule
 
-Use this package when you want ready-made lint rules for Swift packages, to run with swift-linter or another runner built on swift-lint. Start from `Lint.Rule.Bundle.universal` to enable the whole set, or depend on one `Linter Rule` product and enable its rules by ID. To write rules of your own, use swift-lint. To run rules over a package, use swift-linter.
+Use this package when you want ready-made lint rules for Swift packages, to run with linter or another runner built on lint. Start from `Lint.Rule.Bundle.universal` to enable the whole set, or depend on one `Linter Rule` product and enable its rules by ID. To write rules of your own, use lint. To run rules over a package, use linter.
 
 ## Laws
 
@@ -14,7 +14,7 @@ Use this package when you want ready-made lint rules for Swift packages, to run 
 - "redundant refinement" compares the last component of each type name against a fixed table of standard library refinements, so a qualified name matches by its leaf.
 - "conflicting dependency url" runs only on a `Package.swift`. It reads the `Package.resolved` beside it, in format 1, 2 or 3, and the manifests under `.build/checkouts`, whose directories are matched case-insensitively. Two locations are the same when they agree after lowercasing and dropping the scheme, the user, `.git` and trailing slashes, with an scp-style `host:path` read as `host/path`. A checkout's spelling counts only when a target one of its products reaches uses it with the traits the graph enables. Without a `Package.resolved`, or for an unpinned identity, nothing is reported. A conflict found in a checkout is reported at the root manifest's own spelling of that package.
 - "undeclared module import" runs only on the package manifest. It checks imports in `Sources` and `Tests`, skipping nested packages, and only module names that contain an underscore and don't start with one. Each module is reported once, at the `Package` call.
-- "comment" flags every comment, documentation comments included. It admits only `// swift-linter:` directives, the `// swift-tools-version:` line, and one `// REASON:` line directly under a disable directive.
-- "malformed suppression directive" accepts exactly `// swift-linter:disable:next` or `// swift-linter:disable:line` followed by a rule ID. Any other line comment that starts with `swift-linter:` is flagged. Documentation comments are not scanned.
+- "comment" flags every comment, documentation comments included. It admits only `// linter:` directives, the `// swift-tools-version:` line, and one `// REASON:` line directly under a disable directive.
+- "malformed suppression directive" accepts exactly `// linter:disable:next` or `// linter:disable:line` followed by a rule ID. Any other line comment that starts with `linter:` is flagged. Documentation comments are not scanned.
 - `Lint.Scope.Index.of(_:)` reads every Swift file under the package root once per process and caches the result by root. Changes on disk after that are not seen. Folders such as `.build`, `.git` and `checkouts`, and `.docc` catalogs, are skipped.
 - `Lint.License.Header.recognize(in:)` looks only at comment blocks before the first line of code. A block counts as a license header when it mentions both "copyright" and "licensed under". A block that mentions a license without both is refused, and so is a license marker in a comment after the code starts.
