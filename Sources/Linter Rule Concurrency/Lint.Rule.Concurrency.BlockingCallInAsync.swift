@@ -15,6 +15,14 @@ extension Lint.Rule {
                 expectation: .findings(2)
             ),
             .init(
+                id: "blocking call in async file reads",
+                source: "func load() async throws -> Data { let a = try Data(contentsOf: url); "
+                    + "let b = try String.init(contentsOf: url, encoding: .utf8); let c = try handle.read(upToCount: 16); "
+                    + "let d = FileManager.default.contents(atPath: path); return a }",
+                path: "Sources/Concurrency Consumer/Load.swift",
+                expectation: .findings(4)
+            ),
+            .init(
                 id: "blocking call in async pool closure",
                 source: "func fetch() async throws -> Output { "
                     + "try await Kernel.Thread.Pool.shared.run { try Process.Spawn.run(configuration) } }",
@@ -103,6 +111,11 @@ internal final class BlockingCallInAsyncVisitor: SyntaxVisitor {
             if name == "sleep" { return base == "Thread" }
             if name == "run" { return base == "Process.Spawn" || base.hasSuffix("::Process.Spawn") }
             if name == "wait" { return waits(call, base: base) }
+            if name == "init", Self.readers.contains(base), let label = call.arguments.first?.label?.text {
+                return Self.contents.contains(label)
+            }
+            if name == "read" { return call.arguments.first?.label?.text == "upToCount" }
+            if name == "contents" { return call.arguments.first?.label?.text == "atPath" }
             return Self.members.contains(name)
         }
         if let reference = call.calledExpression.as(DeclReferenceExprSyntax.self) {
@@ -115,7 +128,6 @@ internal final class BlockingCallInAsyncVisitor: SyntaxVisitor {
         return false
     }
 
-    /// `semaphore.wait()` and `group.wait(timeout:)` block; `.wait(x)` and `Action.wait(id)` construct an enum case.
     private func waits(_ call: FunctionCallExprSyntax, base: Swift::String) -> Swift::Bool {
         guard let first = base.split(separator: ".").last?.first, !first.isUppercase else { return false }
         return call.arguments.allSatisfy { argument in
