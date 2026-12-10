@@ -6,15 +6,11 @@ internal import SwiftSyntax
 
 extension Lint.Rule {
 
-    /// What the package rules read from a manifest.
     package enum Package {}
 }
 
 extension Lint.Rule.Package {
 
-    /// The location SwiftPM compares to decide whether two spellings name one package: lowercased,
-    /// without scheme, user, `.git` or trailing `/`, and with an scp-style `host:path` read as
-    /// `host/path`.
     package static func canonical(location url: Swift::String) -> Swift::String {
         var location = url.lowercased()
         while location.hasSuffix("/") { location.removeLast() }
@@ -33,14 +29,11 @@ extension Lint.Rule.Package {
         return location
     }
 
-    /// SwiftPM's identity for a location: its last path component, canonicalised.
     package static func identity(location url: Swift::String) -> Swift::String {
         let canonical = Self.canonical(location: url)
         return canonical.split(separator: "/").last.map(Swift::String.init) ?? canonical
     }
 
-    /// The pins of a `Package.resolved`, identity to location. Reads version 2 and 3 pins
-    /// (`identity`, `location`) and version 1 pins (`repositoryURL`).
     package static func pins(
         _ text: Swift::String
     ) -> [Swift::String: Swift::String] {
@@ -95,6 +88,14 @@ extension Lint.Rule.Package {
     }
 
     package static func conflicts(
+        source: borrowing Lint.Source.Parsed,
+        severity: Diagnostic.Severity
+    ) -> [Diagnostic.Record] {
+        let pinned = Self.pinned(source: source, severity: severity)
+        return pinned.isEmpty ? Self.twice(source: source, severity: severity) : pinned
+    }
+
+    static func pinned(
         source: borrowing Lint.Source.Parsed,
         severity: Diagnostic.Severity
     ) -> [Diagnostic.Record] {
@@ -189,14 +190,49 @@ extension Lint.Rule.Package {
                         ),
                         severity: severity,
                         identifier: "conflicting dependency url",
-                        message: "[conflicting dependency url]: `\(identity)` is pinned at `\(pinned)`, but "
-                            + "\(spelledBy) `\(dependency.url)`. Two spellings of one package in a graph make "
-                            + "SwiftPM walk every dependency path to reconcile them; spell it one way in "
-                            + "every manifest of the graph, or move the pin of the package that spells it "
-                            + "differently."
+                        message: Self.conflict + " `\(identity)` is pinned at `\(pinned)`, but \(spelledBy) "
+                            + "`\(dependency.url)`; spell it one way in every manifest of the graph, or move the pin "
+                            + "of the package that spells it differently."
                     )
                 )
             }
+        }
+        return records
+    }
+}
+
+extension Lint.Rule.Package {
+    static let conflict: Swift::String =
+        "[conflicting dependency url]: one package has one spelling in every manifest of a graph; two spellings make "
+        + "SwiftPM walk every dependency path to reconcile them."
+
+    static func twice(source: borrowing Lint.Source.Parsed, severity: Diagnostic.Severity) -> [Diagnostic.Record] {
+        let visitor = PackageConflictingDependencyURLVisitor()
+        visitor.walk(source.tree)
+        var first: [Swift::String: Swift::String] = [:]
+        var records: [Diagnostic.Record] = []
+        for dependency in visitor.urls {
+            let identity = Self.identity(location: dependency.url)
+            guard let earlier = first[identity] else {
+                first[identity] = dependency.url
+                continue
+            }
+            guard Self.canonical(location: earlier) != Self.canonical(location: dependency.url) else { continue }
+            let location = source.converter.location(for: dependency.position)
+            records.append(
+                Diagnostic.Record(
+                    location: Source.Location(
+                        fileID: source.file.name.id,
+                        filePath: source.file.name.path,
+                        line: Text.Line.Number(UInt(location.line)),
+                        column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))
+                    ),
+                    severity: severity,
+                    identifier: "conflicting dependency url",
+                    message: Self.conflict + " This manifest spells `\(identity)` as `\(earlier)` and as "
+                        + "`\(dependency.url)`; keep one."
+                )
+            )
         }
         return records
     }
