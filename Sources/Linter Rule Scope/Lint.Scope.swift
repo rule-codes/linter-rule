@@ -15,7 +15,23 @@ extension Lint.Scope {
         identifier: Swift::String,
         message: Swift::String
     ) -> Diagnostic.Record {
-        let location = source.converter.location(for: node.positionAfterSkippingLeadingTrivia)
+        record(
+            at: node.positionAfterSkippingLeadingTrivia,
+            in: source,
+            severity: severity,
+            identifier: identifier,
+            message: message
+        )
+    }
+
+    public static func record(
+        at position: AbsolutePosition,
+        in source: borrowing Lint.Source.Parsed,
+        severity: Diagnostic.Severity,
+        identifier: Swift::String,
+        message: Swift::String
+    ) -> Diagnostic.Record {
+        let location = source.converter.location(for: position)
         return Diagnostic.Record(
             location: Source.Location(
                 fileID: source.file.name.id,
@@ -23,6 +39,39 @@ extension Lint.Scope {
                 line: Text.Line.Number(UInt(location.line)),
                 column: Text.Line.Column(_unchecked: Cardinal(UInt(location.column)))
             ),
+            severity: severity,
+            identifier: identifier,
+            message: message
+        )
+    }
+}
+
+extension Lint.Source.Parsed {
+
+    public func record(
+        at node: some SyntaxProtocol,
+        severity: Diagnostic.Severity,
+        identifier: Swift::String,
+        message: Swift::String
+    ) -> Diagnostic.Record {
+        Lint.Scope.record(
+            at: node,
+            in: self,
+            severity: severity,
+            identifier: identifier,
+            message: message
+        )
+    }
+
+    public func record(
+        at position: AbsolutePosition,
+        severity: Diagnostic.Severity,
+        identifier: Swift::String,
+        message: Swift::String
+    ) -> Diagnostic.Record {
+        Lint.Scope.record(
+            at: position,
+            in: self,
             severity: severity,
             identifier: identifier,
             message: message

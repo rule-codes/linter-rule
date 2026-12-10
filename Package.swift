@@ -277,6 +277,16 @@ let package = Package(
         ),
 
         .testTarget(
+            name: "Linter Rule Scope Tests",
+            dependencies: [
+                .target(name: "Linter Rule Scope"),
+                .target(name: "Linter Rule Test Support"),
+                .product(name: "Lint", package: "lint"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+            ]
+        ),
+
+        .testTarget(
             name: "Linter Rule Suppression Tests",
             dependencies: [
                 .target(name: "Linter Rule Suppression"),
