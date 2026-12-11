@@ -4,11 +4,11 @@ import Linter_Rule_Test_Support
 import SwiftSyntax
 import Testing
 
-@Suite("Lint.Syntax.Query")
-struct LintSyntaxQueryTests {
+@Suite
+struct `Lint.Syntax.Query Tests` {
 
-    @Test("collect finds matching nodes and respects skipping")
-    func collectWithSkipping() {
+    @Test
+    func `collect finds matching nodes and respects skipping`() {
         let source = Lint.Source.parsed(
             from: """
                 func outer() throws {
@@ -27,8 +27,8 @@ struct LintSyntaxQueryTests {
         #expect(tries.count == 1)
     }
 
-    @Test("contains and first respect root exclusion in skipping")
-    func containsAndFirst() {
+    @Test
+    func `contains and first respect root exclusion in skipping`() {
         let source = Lint.Source.parsed(
             from: """
                 let f = {
@@ -49,8 +49,8 @@ struct LintSyntaxQueryTests {
         }
     }
 
-    @Test("Lint.Source.Parsed.record and records emit Diagnostic.Record")
-    func recordHelpers() {
+    @Test
+    func `Lint.Source.Parsed.record and records emit Diagnostic.Record`() {
         let source = Lint.Source.parsed(
             from: """
                 func a() {}

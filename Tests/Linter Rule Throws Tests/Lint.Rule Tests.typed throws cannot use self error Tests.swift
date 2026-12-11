@@ -29,14 +29,6 @@ extension `Lint.Rule Tests`.`typed throws cannot use self error Tests` {
     }
 }
 
-// MARK: - Unit: protocol-context flagging
-//
-// The rule fires only for `throws(Self.Error)` inside a protocol declaration
-// that does NOT declare `associatedtype Error`. In every other context
-// (struct/class/enum/actor body, extension on a concrete type, protocol with
-// associatedtype Error) `Self.Error` resolves correctly to a nested or
-// associated type and the rule stays silent.
-
 extension `Lint.Rule Tests`.`typed throws cannot use self error Tests`.Unit {
     @Test
     func `throws Self dot Error inside protocol WITHOUT associatedtype Error is flagged`() {
@@ -88,8 +80,6 @@ extension `Lint.Rule Tests`.`typed throws cannot use self error Tests`.Unit {
         #expect(findings.count == 1)
     }
 }
-
-// MARK: - Edge Case: contexts where Self.Error is well-defined
 
 extension `Lint.Rule Tests`.`typed throws cannot use self error Tests`.`Edge Case` {
     @Test

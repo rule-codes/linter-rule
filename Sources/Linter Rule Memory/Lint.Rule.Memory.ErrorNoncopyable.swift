@@ -64,7 +64,6 @@ internal let memoryErrorNoncopyableMessage: Swift::String =
     + "`.failure`) carrying the move-only value, or hold the move-only state in "
     + "a copyable handle and reference it from the error."
 
-/// Collects, per extended type, the `where` clause of each extension that adds `Error`; nil is an unconditional one.
 internal final class MemoryErrorNoncopyableExtensionCollector: SyntaxVisitor {
     var errorConditions: [Swift::String: [GenericWhereClauseSyntax?]] = [:]
 
@@ -77,7 +76,6 @@ internal final class MemoryErrorNoncopyableExtensionCollector: SyntaxVisitor {
     }
 }
 
-/// Whether `type` names `Swift.Error`, spelled `Error`, `Swift.Error` or `Swift::Error`, under any attributes.
 internal func memoryErrorNoncopyableIsError(_ type: TypeSyntax) -> Bool {
     memoryErrorNoncopyableIsStandard(type, named: "Error")
 }

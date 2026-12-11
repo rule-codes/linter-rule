@@ -99,9 +99,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
 
     @Test
     func `where clause whose comment mentions tilde-Copyable but does not suppress it still fires`() {
-        // #25 defect 7: the previous textual `.contains("~Copyable")`
-        // check matched inside a comment; the structural
-        // `memoryWhereClauseHasNoncopyable` check must not.
         let source = """
             extension Container<Element> where T: /* ~Copyable later */ Sendable {
                 consuming func transfer() {}
@@ -153,17 +150,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
         let findings = `Lint.Rule Tests`.`extension noncopyable constraint Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
-
-    // #25 defect 8: the five fixtures below previously extended a
-    // SYNTACTICALLY NON-GENERIC target (`extension Ownership.Transfer.
-    // Erased.Incoming { ... }`, `extension Box { ... }`), which
-    // `extensionTargetIsSyntacticallyNonGeneric` exempts BEFORE the
-    // ownership finder ever runs — so each fixture's `isEmpty`
-    // assertion held for the wrong reason and never reached the
-    // method-local-generic machinery its name claims to exercise.
-    // Rewritten to extend a syntactically generic target so the
-    // ownership finder — and its method-local-generic exemption —
-    // actually runs.
 
     @Test
     func `method-local generic consuming parameter on a generic extension is not flagged`() {
@@ -233,10 +219,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
 
     @Test
     func `consuming-self method whose parameter carries a non-generic ownership type still fires`() {
-        // #25 defect 7: even though the self-modifier is method-scoped
-        // (own generic params), a parameter carrying a `consuming`/
-        // `borrowing` specifier whose type is NOT one of the function's
-        // own generics is type-level ownership and must still fire.
         let source = """
             extension Pool<Resource> {
                 public consuming func replace<T>(_ next: consuming Resource, tag: T) {}
@@ -256,11 +238,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
         let findings = `Lint.Rule Tests`.`extension noncopyable constraint Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
-
-    // Exemption shape: [RULE-EXEMPT-1] (positive-Copyable). Author has
-    // explicitly scoped the extension to a Copyable surface; the
-    // "silent shrink to Copyable" premise is inverted by the explicit
-    // conformance and the rule MUST NOT fire.
 
     @Test
     func `extension with positive Copyable constraint is exempt per RULE-EXEMPT-1`() {
@@ -339,15 +316,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
         #expect(findings.isEmpty)
     }
 
-    // Exemption shape: syntactic non-generic detection. The rule's
-    // premise — "extension on `~Copyable`-aware GENERIC type implicitly
-    // constrains to Copyable, silently shrinking the surface" — applies
-    // only when the extension target IS generic. For syntactically-
-    // non-generic targets (no `<...>`, no where clause), the where
-    // clause is structurally inexpressible and the rule MUST NOT fire.
-    // Scales automatically to new directly-`~Copyable` types without
-    // per-type allowlist maintenance.
-
     @Test
     func `extension on bare non-generic leaf is exempt via syntactic detection`() {
         let source = """
@@ -372,10 +340,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
 
     @Test
     func `extension on directly-Noncopyable type is exempt via syntactic detection`() {
-        // Lint.Source.Parsed is `~Copyable, Sendable` at L1 per the
-        // Tier-2 RECOMMENDATION v1.1.0 (2026-05-13). Extensions carry
-        // `borrowing func` methods; the rule's `where ~Copyable` request
-        // is structurally inexpressible (no generic parameter exists).
         let source = """
             extension Lint.Source.Parsed {
                 borrowing func visibility(at position: Int) -> Int { 0 }
@@ -398,10 +362,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
 
     @Test
     func `extension on explicit-generic-form of bare leaf still fires`() {
-        // Demonstrates that the syntactic detection's discriminator is
-        // presence of `<...>` (not the type's leaf name). An author who
-        // writes the explicit-parameter form of a generic type without
-        // a where clause IS subject to the rule's premise.
         let source = """
             extension Vector<Element> {
                 consuming func transfer() {}
@@ -410,9 +370,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
         let findings = `Lint.Rule Tests`.`extension noncopyable constraint Tests`.findings(in: source)
         #expect(findings.count == 1)
     }
-
-    // #25 defect 9: untested risky exemptions — each was an unbounded
-    // silent hole with zero coverage before this pass.
 
     @Test
     func `repeat each T pack expansion usage is exempt`() {
@@ -427,13 +384,6 @@ extension `Lint.Rule Tests`.`extension noncopyable constraint Tests`.Unit {
 
     @Test
     func `bare each T without repeat each T is NOT pack-exempt`() {
-        // Pins that `PackExpansionTypeSyntax`/`PackElementTypeSyntax` are
-        // the node kinds the finder actually looks for — a generic
-        // parameter clause spelled `<each T>` with no `repeat each T`
-        // usage anywhere in the body does not trip the exemption. Uses a
-        // non-self ownership signal (a `consuming` parameter, not a
-        // `consuming func`) so the method-local-generic self-modifier
-        // exemption cannot itself explain a zero-finding result.
         let source = """
             extension Bundle<Element> {
                 func combine<each T>(_ value: consuming Element) {}

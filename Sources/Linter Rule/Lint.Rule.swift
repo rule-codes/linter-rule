@@ -3,7 +3,6 @@ internal import SwiftParser
 
 extension Lint.Rule {
 
-    /// The rule observed on each of its own controls.
     public func outcomes() -> [Outcome] {
         controls.map { control in
             let parsed = Lint.Source.parsed(

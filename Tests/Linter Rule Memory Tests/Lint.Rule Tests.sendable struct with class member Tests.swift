@@ -118,8 +118,6 @@ extension `Lint.Rule Tests`.`sendable struct with class member Tests`.`Edge Case
 
     @Test
     func `struct unchecked Sendable with struct-typed Reference-suffix member is NOT flagged`() {
-        // The name-suffix heuristic ("Class"/"Reference") is deleted — a
-        // struct is not a class regardless of its name.
         let source = """
             struct ValueReference {}
             struct Box: @unchecked Sendable {
@@ -144,8 +142,6 @@ extension `Lint.Rule Tests`.`sendable struct with class member Tests`.`Edge Case
 
     @Test
     func `struct unchecked Sendable with willSet-observed class-typed property is NOT flagged`() {
-        // #25 nit: accessor-granularity — a willSet/didSet observer means
-        // this isn't the plain stored class-typed reference shape either.
         let source = """
             final class Storage {}
             struct Box: @unchecked Sendable {
@@ -189,9 +185,6 @@ extension `Lint.Rule Tests`.`sendable struct with class member Tests`.`Edge Case
 
     @Test
     func `struct unchecked Sendable with imported class not in the allowlist is NOT flagged`() {
-        // A class declared in another module and absent from
-        // `memoryStructSendableClassMemberKnownClassNames` is a real per-file
-        // limit: this rule cannot resolve it.
         let source = """
             struct Box: @unchecked Sendable {
                 var connection: NetworkConnection

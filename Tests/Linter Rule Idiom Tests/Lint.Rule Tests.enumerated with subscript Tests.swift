@@ -41,9 +41,6 @@ extension `Lint.Rule Tests`.`enumerated with subscript Tests`.Unit {
         }
     }
 
-    // #24 defect 10: the receiver comparison is now structural, so
-    // `self.buffer` and `buffer` are recognized as the same receiver.
-
     @Test
     func `self-qualified receiver matches unqualified subscript receiver`() {
         let source = """

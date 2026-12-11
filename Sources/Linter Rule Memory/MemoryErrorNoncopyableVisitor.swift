@@ -21,9 +21,6 @@ internal final class MemoryErrorNoncopyableVisitor: SyntaxVisitor {
         super.init(viewMode: .sourceAccurate)
     }
 
-    /// Whether the type conforms to `Error` where it is not copyable: in its own inheritance clause, or in an
-    /// extension whose `where` clause does not constrain every `~Copyable` generic parameter to `Error` or `Copyable`.
-    /// Such a constraint makes the type copyable wherever the conformance holds, so the conformance is sound.
     private func conformsToError(
         inheritanceClause: InheritanceClauseSyntax?,
         name: TokenSyntax,

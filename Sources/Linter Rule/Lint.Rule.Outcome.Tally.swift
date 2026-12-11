@@ -2,8 +2,7 @@ public import Lint
 
 extension Lint.Rule.Outcome {
 
-    /// One side of an outcome: how many findings, and whether the rule applied.
-    public struct Tally: Sendable, Equatable {
+    @frozen public struct Tally: Sendable, Equatable {
         public let count: Swift::Int
         public let applicability: Lint.Rule.Observation.Applicability
     }

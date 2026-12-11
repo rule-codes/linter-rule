@@ -30,10 +30,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests` {
 extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.Unit {
     @Test
     func `sending Base optional return on unchecked-Sendable-conditional-on-Base type is flagged`() {
-        // The reproduction shape from swift-property#7: `State`
-        // is `@unchecked Sendable` conditional on `Base: Sendable`, and
-        // `borrow()` returns `sending Base?` instead of the required plain
-        // `Base?`.
         let source = """
             public final class State<Base> {
                 public func borrow() -> sending Base? { fatalError() }
@@ -79,8 +75,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.Un
 
     @Test
     func `member of a public extension with no modifier of its own is flagged`() {
-        // A member of a `public extension` is public API without carrying
-        // the keyword itself.
         let source = """
             public final class State<Base> {}
             public extension State {
@@ -96,8 +90,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.Un
 
     @Test
     func `gate declared before the member is still resolved`() {
-        // The gate extension can appear anywhere in the file relative to
-        // the member — resolution happens after the whole file is walked.
         let source = """
             extension State: @unchecked Sendable where Base: Sendable {}
             public final class State<Base> {
@@ -142,8 +134,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.Un
 extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.`Edge Case` {
     @Test
     func `sending return mentioning an unrelated type is NOT flagged`() {
-        // The `sending` return here doesn't mention the gated parameter
-        // `Base` at all.
         let source = """
             public final class State<Base> {
                 public func other() -> sending Int { fatalError() }
@@ -206,10 +196,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.`E
 
     @Test
     func `plain (non-unchecked) conditional Sendable conformance is NOT flagged`() {
-        // A real (compiler-checked) conditional Sendable conformance is
-        // verified per-member by the compiler already — @unchecked is the
-        // load-bearing signal that separates "checked automatically" from
-        // "a human asserted this."
         let source = """
             public final class State<Base> {
                 public func borrow() -> sending Base? { fatalError() }
@@ -238,10 +224,6 @@ extension `Lint.Rule Tests`.`sending return conditional sendable state Tests`.`E
 
     @Test
     func `unconditional unchecked Sendable (no where clause) is NOT flagged`() {
-        // No generic parameter is gated, so nothing to cross-reference —
-        // this is `Storage`'s own shape in the adjudication (unconditional
-        // `@unchecked Sendable`, single internal use), which is out of
-        // this rule's scope by construction.
         let source = """
             public struct Storage<Base> {
                 public func borrow() -> sending Base? { fatalError() }

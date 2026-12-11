@@ -84,8 +84,6 @@ extension `Lint.Rule Tests`.`noncopyable error Tests`.Unit {
         #expect(findings.isEmpty)
     }
 
-    // #25 defect 5.
-
     @Test
     func `noncopyable protocol conforming to Error is flagged`() {
         let source = """
@@ -132,8 +130,6 @@ extension `Lint.Rule Tests`.`noncopyable error Tests`.Unit {
         #expect(findings.count == 1)
     }
 }
-
-// rule-codes/rule#57: an `Error` conformance whose conditions make the type copyable.
 
 extension `Lint.Rule Tests`.`noncopyable error Tests`.`Edge Case` {
     @Test

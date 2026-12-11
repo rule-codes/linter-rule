@@ -54,9 +54,6 @@ extension `Lint.Rule Tests`.`convention c representability Tests`.Unit {
 
     @Test
     func `convention c with UnsafeMutablePointer to bare Swift struct is flagged`() {
-        // Regression guard: the documented case — a bare (unqualified)
-        // Swift-defined struct — previously went undetected because the
-        // predicate only matched a qualified `MemberTypeSyntax` pointee.
         let source = """
             let cb: @convention(c) (UnsafeMutablePointer<MyStruct>?) -> Void = { _ in }
             """
@@ -104,10 +101,6 @@ extension `Lint.Rule Tests`.`convention c representability Tests`.`Edge Case` {
 
     @Test
     func `convention c with UnsafeMutablePointer to Int32Wrapper (near-miss) is flagged`() {
-        // "Int32Wrapper" merely resembles a stdlib primitive by name; it is
-        // not one of the closed set's exact spellings (#34), so it remains a
-        // Swift-defined struct and the rule MUST still fire. Proves the
-        // exemption matches by exact name, not by prefix/substring.
         let source = """
             let cb: @convention(c) (UnsafeMutablePointer<Int32Wrapper>?) -> Void = { _ in }
             """
@@ -135,11 +128,6 @@ extension `Lint.Rule Tests`.`convention c representability Tests`.`Edge Case` {
 
     @Test
     func `convention c with UnsafeMutablePointer to Darwin-qualified C struct is NOT flagged`() {
-        // Regression guard: a C struct reached through its module
-        // qualifier (`Darwin.kevent`) is perfectly C-representable — and
-        // module-qualified spelling is the house style in exactly the
-        // platform code this rule targets. Previously flagged as a false
-        // positive because any `MemberTypeSyntax`-shaped pointee matched.
         let source = """
             let cb: @convention(c) (UnsafeMutablePointer<Darwin.kevent>?) -> Void = { _ in }
             """

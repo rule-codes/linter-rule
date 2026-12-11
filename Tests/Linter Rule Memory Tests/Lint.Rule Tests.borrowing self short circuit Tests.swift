@@ -38,7 +38,6 @@ extension `Lint.Rule Tests`.`borrowing self short circuit Tests`.Unit {
             }
             """
         let findings = `Lint.Rule Tests`.`borrowing self short circuit Tests`.findings(in: source)
-        // Two operators in the body: `||` and `&&` — both flagged.
         #expect(findings.count == 2)
         if findings.count >= 1 {
             #expect(findings[0].identifier == "borrowing self short circuit")
@@ -59,10 +58,6 @@ extension `Lint.Rule Tests`.`borrowing self short circuit Tests`.Unit {
 
     @Test
     func `short-circuit inside a nested closure is NOT flagged - closures are their own scope`() {
-        // #25 defect 9 remainder: the finder's ClosureExprSyntax visit
-        // returns .skipChildren — a short-circuit that lives inside a
-        // closure body is a different capture/scope shape, previously
-        // untested.
         let source = """
             public static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
                 let compare = { lhs.priority < rhs.priority || lhs.sequence < rhs.sequence }

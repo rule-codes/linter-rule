@@ -57,7 +57,6 @@ extension `Lint.Rule Tests`.`conflicting dependency url Tests` {
         Lint.Rule.`conflicting dependency url`.observe(fixture.parsed("Package.swift"), .warning).findings
     }
 
-    /// The line of a finding, read from its `fileID:line:column` description.
     static func line(_ record: Diagnostic.Record) -> Swift::String {
         record.location.description.split(separator: ":").dropLast().last.map(Swift::String.init) ?? ""
     }
@@ -266,8 +265,6 @@ extension `Lint.Rule Tests`.`conflicting dependency url Tests`.`Edge Case` {
 }
 
 extension `Lint.Rule Tests`.`conflicting dependency url Tests` {
-    /// A checkout `tca` whose product `Feature` builds target `Feature`; `uses` are that target's dependencies,
-    /// and `Helpers`, which no product names, depends on `helpers`.
     static func checkout(uses: Swift::String, helpers: Swift::String = "") -> Swift::String {
         """
         // swift-tools-version: 6.4

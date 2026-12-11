@@ -2,7 +2,6 @@ package import Lint
 package import SwiftSyntax
 
 extension Lint.Rule.Package.Manifest {
-    /// Reads a manifest's `Package(...)` declaration into a ``Lint.Rule.Package.Manifest``.
     package final class Reader: SyntaxVisitor {
         package var manifest: Lint.Rule.Package.Manifest
 

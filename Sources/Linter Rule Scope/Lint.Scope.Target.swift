@@ -2,7 +2,7 @@ public import Lint
 
 extension Lint.Scope {
 
-    public enum Target {}
+    @frozen public enum Target {}
 }
 
 extension Lint.Scope.Target {
@@ -26,7 +26,6 @@ extension Lint.Scope.Target {
         return name.count > suffix.count && name.hasSuffix(suffix)
     }
 
-    /// Whether `path` is in a test target: its first directory is `Tests`.
     public static func isTest(_ path: Lint.Source.Path) -> Swift::Bool {
         path.underlying.split(separator: "/", omittingEmptySubsequences: true).dropLast().first == "Tests"
     }

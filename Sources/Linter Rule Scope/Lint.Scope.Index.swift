@@ -6,7 +6,7 @@ internal import Synchronization
 
 extension Lint.Scope {
 
-    public struct Index: Sendable, Equatable {
+    @frozen public struct Index: Sendable, Equatable {
 
         public var views: Swift::Set<Swift::String> = []
 
@@ -22,8 +22,6 @@ extension Lint.Scope {
 
 extension Lint.Scope.Index {
 
-    /// The protocols the index reads: `view`, views and the modifiers and styles that draw views, which are held
-    /// to the same rules; `representable`, the types that wrap a platform view.
     public static let protocols: (view: Swift::Set<Swift::String>, representable: Swift::Set<Swift::String>) = (
         view: [
             "View", "ViewModifier", "ButtonStyle", "PrimitiveButtonStyle", "DisclosureGroupStyle", "ToggleStyle",
@@ -32,10 +30,8 @@ extension Lint.Scope.Index {
         representable: ["UIViewRepresentable", "NSViewRepresentable"]
     )
 
-    /// Macros that make the type they are attached to a view, such as `@View(Feature.self)`.
     public static let macros: Swift::Set<Swift::String> = ["View"]
 
-    /// Adds every name of `other` to this index.
     public mutating func merge(_ other: Self) {
         views.formUnion(other.views)
         representables.formUnion(other.representables)

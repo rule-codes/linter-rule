@@ -201,9 +201,6 @@ internal final class MemoryExtensionNoncopyableConstraintVisitor: SyntaxVisitor 
     }
 }
 
-/// Protocols whose conformers are always `Copyable`, so a requirement on one
-/// already rules out `~Copyable` and the extension has nothing to relax.
-/// `Equatable`, `Hashable` and `Comparable` are left out: they admit `~Copyable`.
 private let memoryExtensionCopyableImplyingProtocols: Swift::Set<Swift::String> = [
     "AdditiveArithmetic", "Numeric", "SignedNumeric", "BinaryInteger", "FixedWidthInteger",
     "SignedInteger", "UnsignedInteger", "FloatingPoint", "BinaryFloatingPoint", "Strideable",
@@ -212,8 +209,6 @@ private let memoryExtensionCopyableImplyingProtocols: Swift::Set<Swift::String> 
     "StringProtocol", "Codable", "Encodable", "Decodable", "CaseIterable", "AnyObject",
 ]
 
-/// A where clause that requires a `Copyable`-implying protocol, or pins a
-/// parameter to a concrete type with `==`, leaves no `~Copyable` to add.
 private func memoryExtensionWhereClauseExcludesNoncopyable(
     _ clause: GenericWhereClauseSyntax?
 ) -> Swift::Bool {

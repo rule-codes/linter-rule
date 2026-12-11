@@ -50,7 +50,6 @@ extension Lint.Source.Fixture {
 
 extension Lint.Source.Fixture {
 
-    /// A fresh path in the platform's temporary directory, written with `/` separators.
     public static func temporary(prefix: Swift::String) throws(Failure) -> Swift::String {
         var random = Swift::SystemRandomNumberGenerator()
         do {
@@ -61,7 +60,6 @@ extension Lint.Source.Fixture {
         }
     }
 
-    /// Writes `content` to `raw`, creating the directories above it.
     public static func write(_ content: Swift::String, to raw: Swift::String) throws(Failure) {
         let path: File.Path
         do {
@@ -77,7 +75,6 @@ extension Lint.Source.Fixture {
         }
     }
 
-    /// Removes `raw` and everything under it; a path that is already gone is not an error.
     public static func remove(_ raw: Swift::String) {
         do {
             try File.System.Delete.delete(at: try File.Path(raw), contents: true ? .deleted : .kept)

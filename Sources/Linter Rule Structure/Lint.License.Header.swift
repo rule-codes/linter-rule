@@ -3,7 +3,7 @@ public import Lint
 
 extension Lint.License {
 
-    public struct Header: Sendable, Equatable {
+    @frozen public struct Header: Sendable, Equatable {
 
         public let start: Cardinal
 
@@ -83,7 +83,6 @@ extension Lint.License.Header {
         return .absent
     }
 
-    /// Whether `line` is a SwiftPM `// swift-tools-version:` directive, which is never part of a license block.
     fileprivate static func isToolsDirective(_ line: Swift::Substring) -> Swift::Bool {
         guard line.hasPrefix("//") else { return false }
         let rest = line.dropFirst(2).drop(while: { $0 == " " || $0 == "\t" })

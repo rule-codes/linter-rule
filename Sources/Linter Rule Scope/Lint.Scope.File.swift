@@ -6,7 +6,7 @@ private typealias FilePath = File.Path
 
 extension Lint.Scope {
 
-    public enum File {}
+    @frozen public enum File {}
 }
 
 extension Lint.Scope.File {
@@ -15,7 +15,6 @@ extension Lint.Scope.File {
         ".build", ".git", ".swiftpm", ".claude", "node_modules", "checkouts", "DerivedData",
     ]
 
-    /// The Swift source files under `directory`, sorted, without the directories in ``skipped`` and `.docc` catalogs.
     public static func sources(under directory: File.Directory) -> [Swift::String] {
         var out: [Swift::String] = []
         for name in entries(in: directory) {
@@ -38,7 +37,6 @@ extension Lint.Scope.File {
 
 extension Lint.Scope.File {
 
-    /// The text of the file at `raw`, decoded as UTF-8; `nil` when the path is invalid or the file cannot be read.
     public static func text(at raw: Swift::String) -> Swift::String? {
         do {
             let path = try FilePath(raw)
@@ -87,8 +85,6 @@ extension Lint.Scope.File {
 
 extension Lint.Scope.File {
 
-    /// Whether `path`'s last component is a package manifest: exactly `Package.swift`, or `Package@swift-<version>.swift`
-    /// with a non-empty version. `MyPackage.swift` is not.
     public static func isManifest(_ path: Lint.Source.Path) -> Swift::Bool {
         guard let name = path.underlying.split(separator: "/", omittingEmptySubsequences: true).last else { return false }
         if name == "Package.swift" { return true }
@@ -111,7 +107,6 @@ extension Lint.Scope.File {
 
 extension Lint.Scope.File {
 
-    /// Whether `path`, written with `/` separators, is rooted: a leading `/`, or a drive letter and `:/`.
     private static func isAbsolute(_ path: Swift::String) -> Swift::Bool {
         if path.hasPrefix("/") { return true }
         let bytes = Swift::Array(path.utf8.prefix(3))

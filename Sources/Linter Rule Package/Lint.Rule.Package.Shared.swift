@@ -30,8 +30,6 @@ internal func manifestStringLiteralText(_ literal: StringLiteralExprSyntax) -> S
     return stringSegment.content.text
 }
 
-/// Whether `text` reads as a package manifest: it imports `PackageDescription`, or binds `package` to a `Package(…)`
-/// call.
 private func manifestRecognizes(_ text: Swift::String) -> Swift::Bool {
     let tree = Parser.parse(source: text)
     for item in tree.statements {

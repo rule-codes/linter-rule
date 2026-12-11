@@ -3,7 +3,7 @@ public import SwiftSyntax
 
 extension Lint {
 
-    public enum Scope {}
+    @frozen public enum Scope {}
 }
 
 extension Lint.Scope {
