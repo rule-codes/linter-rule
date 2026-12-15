@@ -66,6 +66,8 @@ extension Lint.Scope.Index {
         return index
     }
 
+    // swift-linter:disable:next lock without reason
+    // REASON: guards a per-root scope index cache shared by synchronous lint rule checks running in parallel over files.
     fileprivate static let cache = Mutex<[Swift::String: Lint.Scope.Index]>([:])
 
     fileprivate static func cached(root: Swift::String) -> Self {
