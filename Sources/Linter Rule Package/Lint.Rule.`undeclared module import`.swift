@@ -69,7 +69,7 @@ extension Lint.Rule {
             let collector = ManifestDeclaredModuleCollector(viewMode: .sourceAccurate)
             collector.walk(source.tree)
             let nested = source.index.imports.keys.compactMap { path -> Swift::String? in
-                let components = path.split(separator: "/")
+                let components = path.underlying.split(separator: "/")
                 guard components.count > 1, components.last.map({ manifestIsManifestFilename(Swift::String($0)) }) == true
                 else { return nil }
                 return components.dropLast().joined(separator: "/") + "/"
@@ -77,10 +77,10 @@ extension Lint.Rule {
             var reported: Swift::Set<Swift::String> = []
             var findings: [Diagnostic.Record] = []
             let anchor = source.converter.location(for: collector.anchor ?? source.tree.positionAfterSkippingLeadingTrivia)
-            for root in ["Sources", "Tests"] {
+            for root: Lint.Filter.Prefix in ["Sources", "Tests"] {
                 for (path, entry) in source.index.imports(under: root) {
-                    guard !nested.contains(where: { path.hasPrefix($0) }) else { continue }
-                    guard !path.split(separator: "/").contains(where: { $0 == "Fixtures" || $0 == "fixtures" })
+                    guard !nested.contains(where: { path.underlying.hasPrefix($0) }) else { continue }
+                    guard !path.underlying.split(separator: "/").contains(where: { $0 == "Fixtures" || $0 == "fixtures" })
                     else { continue }
                     let module = entry.module.split(separator: ".").first.map(Swift::String.init) ?? entry.module
                     guard !module.hasPrefix("_"), module.contains("_"),
@@ -97,7 +97,7 @@ extension Lint.Rule {
                             ),
                             severity: severity,
                             identifier: "undeclared module import",
-                            message: "[undeclared module import] [PACKAGE-DEPENDENCY-DECLARED]: `\(path):\(entry.line)` "
+                            message: "[undeclared module import] [PACKAGE-DEPENDENCY-DECLARED]: `\(path.underlying):\(entry.line)` "
                                 + "imports `\(module)`, which is neither a target of this package nor a "
                                 + "product its manifest names. It builds only because another dependency "
                                 + "pulls the module in. Name the product that provides it, or reach it "
